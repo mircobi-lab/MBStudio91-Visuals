@@ -442,7 +442,7 @@ void MBVisualsEditor::resized()
     mixTitle.setBounds (m.removeFromTop (16));
     auto xrow = m.removeFromTop (28);
     goA.setBounds (xrow.removeFromLeft (34).reduced (0, 2)); goB.setBounds (xrow.removeFromRight (34).reduced (0, 2)); xf.setBounds (xrow.reduced (4, 0));
-    auto knobRow = [&] (Knob& k, juce::Rectangle<int> rc) { auto t = rc.removeFromTop (12); k.name.setBounds (t.removeFromLeft (t.getWidth() / 2)); k.value.setBounds (t); k.slider.setBounds (rc.reduced (0, 1)); };
+    auto knobRow = [&] (Knob& k, juce::Rectangle<int> rc) { auto t = rc.removeFromTop (12); k.name.setBounds (t.removeFromLeft (t.getWidth() / 2)); k.value.setBounds (t); k.slider.setBounds (rc.getHeight() > 21 ? rc.reduced (0, 1) : rc); };   // cursore alto almeno 20 pt
     auto comboRow = [&] (juce::Label& l, juce::ComboBox& c, juce::Rectangle<int> rc) { l.setBounds (rc.removeFromTop (12)); c.setBounds (rc.reduced (0, 2)); };
     const int colW = (m.getWidth() - 20) / 3;
     auto c1 = m.removeFromLeft (colW); m.removeFromLeft (10); auto c2 = m.removeFromLeft (colW); m.removeFromLeft (10); auto c3 = m;
@@ -466,7 +466,7 @@ void MBVisualsEditor::layoutDeck (Deck& d, juce::Rectangle<int> r)
     auto tr = r.removeFromTop (72);
     d.thumb.setBounds (tr.removeFromLeft (128));
     tr.removeFromLeft (8);
-    auto knobRow = [&] (Knob& k, juce::Rectangle<int> rc) { auto t = rc.removeFromTop (12); k.name.setBounds (t.removeFromLeft (t.getWidth() * 2 / 3)); k.value.setBounds (t); k.slider.setBounds (rc.reduced (0, 1)); };
+    auto knobRow = [&] (Knob& k, juce::Rectangle<int> rc) { auto t = rc.removeFromTop (12); k.name.setBounds (t.removeFromLeft (t.getWidth() * 2 / 3)); k.value.setBounds (t); k.slider.setBounds (rc.getHeight() > 21 ? rc.reduced (0, 1) : rc); };   // cursore alto almeno 20 pt
     knobRow (d.p1, tr.removeFromTop (36)); knobRow (d.p2, tr.removeFromTop (36));
     r.removeFromTop (4);
     const int rh = 36;
