@@ -3,6 +3,7 @@
 #include "ShaderEditorWindow.h"
 #include "LightsWindow.h"
 
+#include "MBStudioAccess.h"
 using namespace mbv;
 
 namespace
@@ -61,7 +62,7 @@ MBVisualsEditor::MBVisualsEditor (MBVisualsProcessor& p) : AudioProcessorEditor 
     bpmSlider.setSliderStyle (juce::Slider::LinearHorizontal); bpmSlider.setTextBoxStyle (juce::Slider::NoTextBox, false, 0, 0);
     bpmSlider.setTooltip ("BPM manuale (clock Interno). Doppio clic: 120");
     bpmSlider.setDoubleClickReturnValue (true, 120.0);
-    bpmAtt = std::make_unique<Apvts::SliderAttachment> (proc.apvts, ids::bpm, bpmSlider); addAndMakeVisible (bpmSlider);
+    bpmAtt = mbstudio::ui::attach<Apvts::SliderAttachment> (proc.apvts, ids::bpm, bpmSlider); addAndMakeVisible (bpmSlider);
     makeCombo (clockBox, clockAtt, ids::clockSrc, clockNames());
     clockBox.setTooltip ("Host: BPM e posizione dalla DAW. Audio: rilevati dalla musica. Interno: BPM manuale, Tap (spazio) e primo battito (.)");
     tapBtn.setTooltip ("Tap tempo (Spazio): batti sul tempo almeno due volte"); tapBtn.onClick = [this] { proc.engine.tap(); };
@@ -115,7 +116,7 @@ MBVisualsEditor::MBVisualsEditor (MBVisualsProcessor& p) : AudioProcessorEditor 
     xf.setSliderStyle (juce::Slider::LinearHorizontal); xf.setTextBoxStyle (juce::Slider::NoTextBox, false, 0, 0);
     xf.setColour (juce::Slider::trackColourId, kAmber); xf.setTooltip ("Crossfader A <-> B. I pulsanti A e B fanno la transizione nel tempo impostato");
     xf.onDragStart = [this] { proc.engine.stopXf(); };
-    xfAtt = std::make_unique<Apvts::SliderAttachment> (proc.apvts, ids::xf, xf); addAndMakeVisible (xf);
+    xfAtt = mbstudio::ui::attach<Apvts::SliderAttachment> (proc.apvts, ids::xf, xf); addAndMakeVisible (xf);
     goA.onClick = [this] { proc.engine.goTo (0); }; goB.onClick = [this] { proc.engine.goTo (1); };
     for (auto* b : { &goA, &goB }) { b->getProperties().set ("led", true); b->getProperties().set ("ledColour", C::ledBlue.toString()); }
     addAndMakeVisible (goA); addAndMakeVisible (goB);
@@ -130,7 +131,7 @@ MBVisualsEditor::MBVisualsEditor (MBVisualsProcessor& p) : AudioProcessorEditor 
     makeKnob (beatOffset, ids::beatOffset, "Anticipo", [] (double v) { return juce::String ((int) v) + " ms"; });
     makeCombo (modeBox, modeAtt, ids::mode, modeNames()); label (modeL, "Fusione", 10.f, kDim);
     makeCombo (palBox, palAtt, ids::palette, paletteNames()); label (palL, "Palette (P)", 10.f, kDim);
-    makeCombo (strobeBox, strobeAtt, ids::strobeRate, strobeNames()); label (strobeL, "Strobo", 10.f, kDim);
+    makeCombo (strobeBox, strobeAtt, ids::strobeRate, strobeNames()); strobeBox.setTooltip (juce::String::fromUTF8 ("Oltre 3 lampi al secondo lo strobo può scatenare crisi in chi soffre di epilessia fotosensibile")); label (strobeL, "Strobo", 10.f, kDim);
     makeCombo (qualBox, qualAtt, ids::quality, qualityNames()); label (qualL, juce::String::fromUTF8 ("Qualità"), 10.f, kDim);
     makeCombo (kalGridBox, kalGridAtt, ids::kalGrid, kalGridNames()); label (kalGridL, "Caleidoscopi", 10.f, kDim);
     kalGridBox.setTooltip ("Quanti caleidoscopi affiancati: 1, 2 (2x1), 4 (2x2), 8 (4x2), celle vicine specchiate. Gli spicchi si scelgono con Caleido");
@@ -143,7 +144,7 @@ MBVisualsEditor::MBVisualsEditor (MBVisualsProcessor& p) : AudioProcessorEditor 
         colBtn[i].onClick = [this, i] { pickColour (i); };
         addAndMakeVisible (colBtn[i]);
     }
-    makeToggle (strobeBtn, strobeBAtt, ids::strobe, "Strobo"); strobeBtn.setTooltip ("Tieni premuto S");
+    makeToggle (strobeBtn, strobeBAtt, ids::strobe, "Strobo"); strobeBtn.setTooltip (juce::String::fromUTF8 ("Tieni premuto S. Lampi rapidi: possono essere pericolosi per chi soffre di epilessia fotosensibile"));
     makeToggle (invertBtn, invertAtt, ids::invert, "Inverti (I)");
     makeToggle (mirrorBtn, mirrorAtt, ids::mirror, "Specchio");
     makeToggle (blackBtn, blackAtt, ids::black, "Buio (N)");
@@ -151,6 +152,9 @@ MBVisualsEditor::MBVisualsEditor (MBVisualsProcessor& p) : AudioProcessorEditor 
     takeStage();
     startTimerHz (30);
 
+    // regole Apple: VoiceOver e Tab su tutti i controlli, menu standard nell'app Standalone del Mac
+    mbstudio::ui::makeAccessible (*this);
+    mbstudio::ui::installStandaloneMenu ("https://github.com/mircobi-lab/MBStudio91-Visuals#readme");
 }
 
 MBVisualsEditor::~MBVisualsEditor()
@@ -174,7 +178,7 @@ void MBVisualsEditor::makeKnob (Knob& k, const juce::String& id, const juce::Str
         k.slider.setDoubleClickReturnValue (true, def);
         k.slider.setTooltip (p->getName (40) + " - doppio clic: valore predefinito - clic destro: MIDI");
     }
-    k.att = std::make_unique<Apvts::SliderAttachment> (proc.apvts, id, k.slider);
+    k.att = mbstudio::ui::attach<Apvts::SliderAttachment> (proc.apvts, id, k.slider);
     k.name.setText (text.toUpperCase(), juce::dontSendNotification); k.name.setFont (uiFont (10.f)); k.name.setColour (juce::Label::textColourId, kText);
     k.value.setFont (uiFont (10.f)); k.value.setColour (juce::Label::textColourId, kDim); k.value.setJustificationType (juce::Justification::centredRight);
     auto upd = [&k, fmt] { const double v = k.slider.getValue(); k.value.setText (fmt ? fmt (v) : juce::String (v, 2), juce::dontSendNotification); };
@@ -188,7 +192,7 @@ void MBVisualsEditor::makeKnob (Knob& k, const juce::String& id, const juce::Str
 void MBVisualsEditor::makeCombo (juce::ComboBox& c, std::unique_ptr<Apvts::ComboBoxAttachment>& att, const juce::String& id, const juce::StringArray& items)
 {
     c.addItemList (items, 1);
-    att = std::make_unique<Apvts::ComboBoxAttachment> (proc.apvts, id, c);
+    att = mbstudio::ui::attach<Apvts::ComboBoxAttachment> (proc.apvts, id, c);
     c.getProperties().set ("paramID", id);
     c.addMouseListener (this, false);
     addAndMakeVisible (c);
@@ -197,7 +201,7 @@ void MBVisualsEditor::makeCombo (juce::ComboBox& c, std::unique_ptr<Apvts::Combo
 void MBVisualsEditor::makeToggle (juce::TextButton& b, std::unique_ptr<Apvts::ButtonAttachment>& att, const juce::String& id, const juce::String& text)
 {
     b.setButtonText (text); b.setClickingTogglesState (true);
-    att = std::make_unique<Apvts::ButtonAttachment> (proc.apvts, id, b);
+    att = mbstudio::ui::attach<Apvts::ButtonAttachment> (proc.apvts, id, b);
     b.getProperties().set ("paramID", id);
     b.addMouseListener (this, false);
     addAndMakeVisible (b);
@@ -212,7 +216,7 @@ void MBVisualsEditor::setupDeck (int i)
     while (names.size() < maxPresets) names.add ("-");
     d.preset.addItemList (names, 1);
     for (int k = proc.library.size(); k < maxPresets; ++k) d.preset.setItemEnabled (k + 1, false);
-    d.presetAtt = std::make_unique<Apvts::ComboBoxAttachment> (proc.apvts, ids::deck (i, ids::preset), d.preset);
+    d.presetAtt = mbstudio::ui::attach<Apvts::ComboBoxAttachment> (proc.apvts, ids::deck (i, ids::preset), d.preset);
     d.preset.setTooltip ("Preset del deck (1-9 / Shift+1-9 da tastiera). Aggiungi i tuoi .glsl in Documenti/MBStudio91 Visuals/Shaders");
     d.preset.getProperties().set ("paramID", ids::deck (i, ids::preset)); d.preset.addMouseListener (this, false);
     addAndMakeVisible (d.preset);
@@ -232,7 +236,7 @@ void MBVisualsEditor::setupDeck (int i)
         return arrow + juce::String (v * v * 2, 2) + " giri/s";
     });
     d.spinMode.setClickingTogglesState (true);
-    d.spinAtt = std::make_unique<Apvts::ButtonAttachment> (proc.apvts, ids::deck (i, ids::spinTempo), d.spinMode);
+    d.spinAtt = mbstudio::ui::attach<Apvts::ButtonAttachment> (proc.apvts, ids::deck (i, ids::spinTempo), d.spinMode);
     d.spinMode.setTooltip ("Spin agganciato al BPM (Tempo) o in giri al secondo (Free)");
     d.spinMode.onStateChange = [this, i] { auto& dk = decks[i]; dk.spinMode.setButtonText (dk.spinMode.getToggleState() ? "Tempo" : "Free"); if (dk.spin.slider.onValueChange) dk.spin.slider.onValueChange(); };
     addAndMakeVisible (d.spinMode);
