@@ -4,7 +4,9 @@
 namespace
 {
     namespace C = mbstudio::ui::colours;
-    const juce::Colour kBg = C::chassisBottom, kPanel = C::recess, kLine = C::engrave, kText = C::print, kDim = C::printDim, kAmber = C::ledAmber, kErr = C::ledRed, kOk = C::ledGreen;
+    // riferimenti e non copie: i colori del kit si inizializzano a runtime e una copia fatta prima
+    // (l'ordine tra file diversi cambia sul Mac) restava trasparente, e le etichette sparivano
+    const juce::Colour &kBg = C::chassisBottom, &kPanel = C::recess, &kLine = C::engrave, &kText = C::print, &kDim = C::printDim, &kAmber = C::ledAmber, &kErr = C::ledRed, &kOk = C::ledGreen;
     juce::Font f (float h, bool bold = false) { return bold ? mbstudio::ui::Fonts::display (h * 1.3f) : mbstudio::ui::Fonts::label (h * 1.3f); }
 
     void styleEditor (juce::TextEditor& e, bool numeric)
