@@ -12,7 +12,7 @@ jobs:
     runs-on: macos-latest
     strategy:
       matrix:
-        ref: [ bf2db8ecb44a7b0ba555e166de4b7eb46008e2fa, main ]
+        ref: [ etichette-mac ]
     steps:
       - uses: actions/checkout@v4
         with:
