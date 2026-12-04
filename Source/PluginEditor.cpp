@@ -4,6 +4,7 @@
 #include "LightsWindow.h"
 
 #include "MBStudioAccess.h"
+#include "MBStudioLookAndFeel.h"
 using namespace mbv;
 
 namespace
@@ -51,7 +52,7 @@ MBVisualsEditor::MBVisualsEditor (MBVisualsProcessor& p) : AudioProcessorEditor 
     auto label = [this] (juce::Label& l, const juce::String& t, float size, juce::Colour c, juce::Justification j = juce::Justification::centredLeft)
     {   // etichette piccole: maiuscolo bianco, come stampate sul pannello
         const bool printed = size <= 11.f && &l != &bpmInfo && &l != &fpsLabel;
-        l.setText (printed ? t.toUpperCase() : t, juce::dontSendNotification); l.setFont (uiFont (size, size > 13));
+        l.setText (printed ? mbstudio::ui::upper (t) : t, juce::dontSendNotification); l.setFont (uiFont (size, size > 13));
         l.setColour (juce::Label::textColourId, printed && c == kDim ? kText : c); l.setJustificationType (j); addAndMakeVisible (l); };
 
     label (title, "", 16.f, kText); title.setInterceptsMouseClicks (false, false);
@@ -179,7 +180,7 @@ void MBVisualsEditor::makeKnob (Knob& k, const juce::String& id, const juce::Str
         k.slider.setTooltip (p->getName (40) + " - doppio clic: valore predefinito - clic destro: MIDI");
     }
     k.att = mbstudio::ui::attach<Apvts::SliderAttachment> (proc.apvts, id, k.slider);
-    k.name.setText (text.toUpperCase(), juce::dontSendNotification); k.name.setFont (uiFont (10.f)); k.name.setColour (juce::Label::textColourId, kText);
+    k.name.setText (mbstudio::ui::upper (text), juce::dontSendNotification); k.name.setFont (uiFont (10.f)); k.name.setColour (juce::Label::textColourId, kText);
     k.value.setFont (uiFont (10.f)); k.value.setColour (juce::Label::textColourId, kDim); k.value.setJustificationType (juce::Justification::centredRight);
     auto upd = [&k, fmt] { const double v = k.slider.getValue(); k.value.setText (fmt ? fmt (v) : juce::String (v, 2), juce::dontSendNotification); };
     k.slider.onValueChange = upd; upd();

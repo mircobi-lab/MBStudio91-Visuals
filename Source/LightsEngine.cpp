@@ -2,6 +2,7 @@
 #include <cmath>
 #include <set>
 
+#include "MBStudioLookAndFeel.h"
 namespace
 {
     enum Tok { tNone = 0, tR, tG, tB, tW, tC, tM, tY, tD, tL, tF, tS };
@@ -15,7 +16,7 @@ namespace
     std::vector<int> tokens (const juce::String& part)
     {
         std::vector<int> t;
-        for (auto& w : juce::StringArray::fromTokens (part.toUpperCase().replaceCharacter (',', ' '), " \t", ""))
+        for (auto& w : juce::StringArray::fromTokens (mbstudio::ui::upper (part).replaceCharacter (',', ' '), " \t", ""))
             if (w.isNotEmpty()) t.push_back (tokenOf (w));
         return t;
     }
