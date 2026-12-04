@@ -20,6 +20,7 @@ jobs:
         continue-on-error: true
         run: |
           APP="build/MBStudio91Visuals_artefacts/Release/Standalone/MBStudio91 Visuals.app/Contents/MacOS/MBStudio91 Visuals"
+          set +e
           mkdir -p shots
           "$APP" --shot "$PWD/shots/snapshot.png" > shots/shot.log 2>&1 &
           P=$!; sleep 25; kill $P 2>/dev/null; sleep 2; kill -9 $P 2>/dev/null
