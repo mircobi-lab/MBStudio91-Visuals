@@ -17,13 +17,16 @@ jobs:
         run: |
           APP="build/MBStudio91Visuals_artefacts/Release/Standalone/MBStudio91 Visuals.app/Contents/MacOS/MBStudio91 Visuals"
           mkdir -p shots
-          "$APP" --shot "$PWD/shots/snapshot.png" > shots/shot.log 2>&1 || true
+          "$APP" --shot "$PWD/shots/snapshot.png" > shots/shot.log 2>&1 &
+          P=$!; sleep 25; kill $P 2>/dev/null; sleep 2; kill -9 $P 2>/dev/null
+          screencapture -x shots/screen-shotmode.png || true
           "$APP" > shots/run.log 2>&1 &
-          sleep 15
+          P=$!; sleep 20
           screencapture -x shots/screen.png || true
-          system_profiler SPDisplaysDataType > shots/display.txt 2>&1 || true
+          kill $P 2>/dev/null; sleep 2; kill -9 $P 2>/dev/null
           ls -la shots
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: visuals-mac-shots
           path: shots/
