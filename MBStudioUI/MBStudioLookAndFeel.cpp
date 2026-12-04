@@ -394,6 +394,31 @@ void HardwareLookAndFeel::drawPopupMenuItem (juce::Graphics& g, const juce::Rect
 juce::Font HardwareLookAndFeel::getPopupMenuFont() { return Fonts::label (15.f); }
 juce::Font HardwareLookAndFeel::getLabelFont (juce::Label& l) { return Fonts::label (l.getFont().getHeight()); }
 
+// Etichette: sul Mac il testo spariva quando la casella era piu' bassa del carattere (per esempio righe alte 12
+// con Antonio a 13): drawFittedText non disegnava nulla. Qui la riga e' alta almeno quanto il carattere, centrata
+// sulla casella, cosi' il testo si vede sempre; le etichette su piu' righe restano come prima.
+void HardwareLookAndFeel::drawLabel (juce::Graphics& g, juce::Label& l)
+{
+    g.fillAll (l.findColour (juce::Label::backgroundColourId));
+    if (! l.isBeingEdited())
+    {
+        const auto alpha = l.isEnabled() ? 1.f : .5f;
+        const auto font = getLabelFont (l);
+        g.setColour (l.findColour (juce::Label::textColourId).withMultipliedAlpha (alpha));
+        g.setFont (font);
+        auto area = getLabelBorderSize (l).subtractedFrom (l.getLocalBounds());
+        const int lineH = (int) std::ceil (font.getHeight());
+        const int lines = juce::jmax (1, area.getHeight() / juce::jmax (1, lineH));
+        if (lines == 1)
+            area = area.withSizeKeepingCentre (area.getWidth(), juce::jmax (area.getHeight(), lineH));
+        g.drawFittedText (l.getText(), area, l.getJustificationType(), lines, l.getMinimumHorizontalScale());
+        g.setColour (l.findColour (juce::Label::outlineColourId).withMultipliedAlpha (alpha));
+    }
+    else if (l.isEnabled())
+        g.setColour (l.findColour (juce::Label::outlineColourId));
+    g.drawRect (l.getLocalBounds());
+}
+
 void HardwareLookAndFeel::fillTextEditorBackground (juce::Graphics& g, int w, int h, juce::TextEditor&)
 {
     paintRecess (g, juce::Rectangle<float> (0, 0, (float) w, (float) h), 3.f);
