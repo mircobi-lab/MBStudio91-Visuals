@@ -11,8 +11,10 @@ namespace
 {
     namespace ui = mbstudio::ui;
     namespace C = mbstudio::ui::colours;
-    const juce::Colour kBg = C::chassisBottom, kPanel = C::key, kLine = C::engrave, kText = C::print, kDim = C::printDim,
-                       kCyan = C::ledBlue, kAmber = C::print, kPink = C::ledGreen;
+    // riferimenti e non copie: i colori del kit si inizializzano a runtime e una copia fatta prima
+    // (l'ordine tra file diversi cambia sul Mac) restava trasparente, e le etichette sparivano
+    const juce::Colour &kBg = C::chassisBottom, &kPanel = C::key, &kLine = C::engrave, &kText = C::print, &kDim = C::printDim,
+                       &kCyan = C::ledBlue, &kAmber = C::print, &kPink = C::ledGreen;
     // Antonio è stretto: a parità di corpo serve un po' più di altezza; Bebas Neue per titoli e numeri
     juce::Font uiFont (float h, bool bold = false) { return bold ? ui::Fonts::display (h * 1.3f) : ui::Fonts::label (h * 1.3f); }
 }
