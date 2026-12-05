@@ -38,7 +38,7 @@ jobs:
       - name: Salva gli screenshot nel ramo
         if: always()
         run: |
-          D=diag/${{ matrix.ref }}; mkdir -p $D && cp -R shots/* $D/ 2>/dev/null || true
+          D=diag/${{ matrix.ref }}-${{ github.run_number }}; mkdir -p $D && cp -R shots/* $D/ 2>/dev/null || true
           git fetch origin debug-shot-mac && git checkout -B debug-shot-mac origin/debug-shot-mac
           git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
           git add -f diag && git commit -m "Screenshot di diagnosi [skip ci]" && (git push origin HEAD:debug-shot-mac || (git pull --rebase origin debug-shot-mac && git push origin HEAD:debug-shot-mac)) || true
