@@ -18,6 +18,8 @@ jobs:
   mac:
     name: "macOS universale (Intel + Apple Silicon)"
     runs-on: macos-latest
+    env:
+      FIRMA: ${{ (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) && secrets.MACOS_CERT_P12 != '' && secrets.APPLE_APP_PASSWORD != '' && secrets.APPLE_TEAM_ID != '' }}
     steps:
       - uses: actions/checkout@v4
       - name: Cache deckard-ffmpeg
@@ -43,11 +45,22 @@ jobs:
         run: cmake -B build -G Xcode -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="x86_64;arm64" -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0 -DMBV_FFMPEG_DIR=$PWD/ffmpeg-mac
       - name: Build
         run: cmake --build build --config Release --parallel 3
+      - name: Firma Developer ID e notarizzazione Apple
+        if: env.FIRMA == 'true'
+        env:
+          MACOS_CERT_P12: ${{ secrets.MACOS_CERT_P12 }}
+          MACOS_CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+        run: |
+          cd "build/MBStudio91Visuals_artefacts/Release"
+          bash "$GITHUB_WORKSPACE/.github/firma-mac.sh" "MBStudio91-Visuals" "fun.mbstudio91.visuals" "0.1.${{ github.run_number }}" "VST3/MBStudio91 Visuals.vst3" "AU/MBStudio91 Visuals.component" "Standalone/MBStudio91 Visuals.app"
       - name: Ad-hoc codesign
         run: |
           cd "build/MBStudio91Visuals_artefacts/Release"
           for b in "VST3/MBStudio91 Visuals.vst3" "AU/MBStudio91 Visuals.component" "Standalone/MBStudio91 Visuals.app"; do
-            codesign --force --deep --sign - "$b"
+            [ "$FIRMA" = true ] || codesign --force --deep --sign - "$b"
             codesign --verify --verbose=2 "$b"
           done
       - name: Package
@@ -59,7 +72,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: MBStudio91-Visuals-macOS
-          path: build/MBStudio91Visuals_artefacts/Release/*.zip
+          path: |
+            build/MBStudio91Visuals_artefacts/Release/*.zip
+            build/MBStudio91Visuals_artefacts/Release/*.pkg
 
   windows:
     name: Windows (x64)
@@ -156,12 +171,14 @@ jobs:
           body: |
             Compilato automaticamente da GitHub dal commit ${{ github.sha }}.
             - Mac (Apple Silicon e Intel): MBStudio91-Visuals-macOS-VST3.zip, -AU.zip, -Standalone.zip.
-              Dopo la copia: xattr -dr com.apple.quarantine sul plugin e sull'app.
+              Oppure MBStudio91-Visuals-mac.pkg: installer firmato e notarizzato da Apple, installa tutto con un doppio clic.
+              Solo se il .pkg manca (versione non firmata), dopo la copia: xattr -dr com.apple.quarantine sul plugin e sull'app.
             - Windows: MBStudio91-Visuals-Windows.zip (cartella VST3 e app).
             - Linux: MBStudio91-Visuals-Linux.zip.
             Ingresso video dei deck con deckard-ffmpeg ${{ env.DECKARD_REF }} (LGPL 2.1+, https://github.com/timsoret/deckard-ffmpeg),
             compilato da scripts/build_ffmpeg.sh di questo repository.
           files: |
             dist/MBStudio91-Visuals-macOS/*.zip
+            dist/MBStudio91-Visuals-macOS/*.pkg
             dist/MBStudio91-Visuals-Windows.zip
             dist/MBStudio91-Visuals-Linux.zip
