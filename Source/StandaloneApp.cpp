@@ -8,6 +8,7 @@
 
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
+#include "Comandi.h"
 #include "MBStudioLookAndFeel.h"
 #include <juce_audio_utils/juce_audio_utils.h>
 #include <juce_audio_plugin_client/juce_audio_plugin_client.h>
@@ -88,6 +89,10 @@ public:
             else if (a == "--feedback") set (mbv::ids::feedback, v.getFloatValue());
             else if (a == "--test-tone") proc->testTone = true;
             else if (a == "--show-lights") juce::Timer::callAfterDelay (500, [proc] { if (auto* ed = dynamic_cast<MBVisualsEditor*> (proc->getActiveEditor())) ed->showLights(); });
+            else if (a == "--comandi") juce::Timer::callAfterDelay (1500, [proc, v] { auto r = mbv::eseguiComandi (*proc, v); DBG ("comandi: " << r.fatto.joinIntoString (" | ") << " / errori: " << r.errori.joinIntoString (" | ")); });
+            else if (a == "--show-rete") juce::Timer::callAfterDelay (600, [proc] { if (auto* ed = dynamic_cast<MBVisualsEditor*> (proc->getActiveEditor())) ed->showFx(); });
+            else if (a == "--show-scaletta") juce::Timer::callAfterDelay (600, [proc] { if (auto* ed = dynamic_cast<MBVisualsEditor*> (proc->getActiveEditor())) ed->showScore(); });
+            else if (a == "--show-comandi") juce::Timer::callAfterDelay (600, [proc] { if (auto* ed = dynamic_cast<MBVisualsEditor*> (proc->getActiveEditor())) ed->showCommands(); });
             else if (a == "--lights") { juce::String err; if (! proc->lights.loadJson (juce::File (v).loadFileAsString(), err)) { DBG ("patch luci: " << err); } }
         }
     }

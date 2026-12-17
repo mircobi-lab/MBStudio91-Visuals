@@ -10,7 +10,7 @@ MBVisualsProcessor::MBVisualsProcessor()
                                        .withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
       apvts (*this, nullptr, "MBStudio91Visuals", createParameterLayout()),
       engine (apvts, feed),
-      renderer (apvts, engine, lights)
+      renderer (apvts, engine, lights, fx)
 {
     stageComp = std::make_unique<StageComponent>();
     stageComp->onDoubleClick = [this] { showProjector (projectorOpen() ? -1 : juce::jmax (0, projDisplay)); };
@@ -19,7 +19,7 @@ MBVisualsProcessor::MBVisualsProcessor()
     loadStateProps();
     refreshDeckShaders();
     renderer.setPaletteColours (palCols[0], palCols[1], palCols[2], palCols[3]);
-    startTimerHz (10);
+    startTimerHz (30);                          // 30 Hz: la scaletta prepara la scena successiva in tempo
 }
 
 MBVisualsProcessor::~MBVisualsProcessor()
@@ -146,6 +146,7 @@ void MBVisualsProcessor::parameterChanged (const juce::String&, float) { shaders
 void MBVisualsProcessor::timerCallback()
 {
     if (shadersDirty.exchange (false)) refreshDeckShaders();
+    scaletta.tick();
     if (testTone && toneGen == nullptr) toneGen = std::make_unique<ToneGen> (*this);
     // MIDI learn: il primo CC che arriva viene assegnato al parametro in attesa
     if (learnTarget.isNotEmpty())
@@ -238,6 +239,8 @@ void MBVisualsProcessor::loadStateProps()
     outW = (int) st.getProperty (state::outW, 1280); outH = (int) st.getProperty (state::outH, 720);
     renderer.setOutputSize (outW, outH);
     if (st.hasProperty ("lights")) { juce::String err; lights.loadJson (st.getProperty ("lights").toString(), err); }
+    if (st.hasProperty ("fx")) fx.fromVar (juce::JSON::parse (st.getProperty ("fx").toString()));
+    if (st.hasProperty ("scaletta")) scaletta.fromVar (juce::JSON::parse (st.getProperty ("scaletta").toString()));
     {
         const juce::ScopedLock sl (midiLock);
         midiMap.clear();
@@ -255,6 +258,8 @@ void MBVisualsProcessor::getStateInformation (juce::MemoryBlock& dest)
     auto& st = apvts.state;
     st.setProperty (state::outW, outW.load(), nullptr); st.setProperty (state::outH, outH.load(), nullptr);
     st.setProperty ("lights", lights.toJson(), nullptr);
+    st.setProperty ("fx", juce::JSON::toString (fx.toVar(), true), nullptr);
+    st.setProperty ("scaletta", juce::JSON::toString (scaletta.toVar(), true), nullptr);
     {
         const juce::ScopedLock sl (midiLock);
         st.removeChild (st.getChildWithName ("MidiMap"), nullptr);

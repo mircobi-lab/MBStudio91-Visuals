@@ -97,6 +97,22 @@ C#1 primo battito, D1/D#1 vai ad A/B, E1 strobo.
 griglia dei pixel grossi, quindi i pixel restano quadrati pieni. Consigliato con i preset 3D: Pixel 3-6,
 palette 1-bit o Monocolore (il colore si sceglie col pulsante *Mono*).
 
+## Rete effetti, Scaletta e Comandi
+
+Le stesse funzioni di MBVX nel browser (vedi `web/README.md`), con gli stessi nomi.
+
+- **Rete...** apre la catena di effetti dopo il mix: Eco, Sfocatura, Bagliore, Separa RGB, Glitch, Onda, Contorni,
+  Poster, Schermo CRT, Pixel, Quattro specchi, Gira. Ogni nodo ha Quantità, un parametro e *Modula* (battito, bassi,
+  medi, alti, livello); l'ordine si cambia con ▲ ▼. La rete lavora prima del Pixel e prima dell'uscita luci. Vuota o
+  esclusa non costa nulla; ogni nodo acceso è un passaggio in più a piena risoluzione.
+- **Scaletta...** raccoglie scene a battute: imposta un deck, premi *Cattura scena*, scegli durata (1-64 battute) e
+  passaggio (taglio o sfumatura da 1 battito a 4 battute), poi *Play*. La scena dopo va sul deck nascosto un battito
+  prima e il crossfader parte esattamente sulla battuta, col clock del plugin (DAW, audio o tap).
+- **Comandi** (anche `Ctrl/Cmd+K` o `/`) apre la barra dove si scrive: `tunnel`, `palette ambra, strobo sul 4`,
+  `fx eco 60%`, `scena 3`, `scaletta play`. `aiuto` mostra l'elenco.
+
+Rete e scaletta si salvano nel progetto della DAW insieme al resto.
+
 ## Shader personalizzati
 
 *Shader...* su un deck apre l'editor: si scrive solo `mainImage(out vec4 o, in vec2 f)` (GLSL 1.50);

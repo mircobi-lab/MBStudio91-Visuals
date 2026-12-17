@@ -133,7 +133,23 @@ const VisualEngine::Frame& VisualEngine::update (double now)
         fr.bar = (float) (std::fmod (std::fmod (vb / 4, 1.0) + 1.0, 1.0));
         fr.pulse = std::pow (1.f - fr.phase, 4.f);
         fr.bpm = (float) clock.bpm;
-        uiBpm = fr.bpm; uiSource = clock.source; uiPhase = fr.phase; uiBar = fr.bar;
+        uiBpm = fr.bpm; uiSource = clock.source; uiPhase = fr.phase; uiBar = fr.bar; uiVb = vb;
+    }
+
+    // ---- appuntamento della scaletta: il crossfader parte sulla battuta giusta (vale dal fotogramma dopo)
+    {
+        bool fire = false; int deck = 0, id = 0; double secs = 0;
+        {
+            const juce::SpinLock::ScopedLockType sl (schedLock);
+            if (sched.on && fr.vb >= sched.at) { fire = true; deck = sched.deck; secs = sched.secs; id = sched.id; sched.on = false; }
+        }
+        if (fire)
+        {
+            const double to = deck ? 1.0 : 0.0;
+            if (secs < .016) { xfAnim.active = false; xfValue = to; if (auto* p = apvts.getParameter (ids::xf)) { const float v = (float) to; juce::MessageManager::callAsync ([p, v] { p->setValueNotifyingHost (v); }); lastXfParam = v; } }
+            else xfAnim = { true, xfValue, to, now, secs };
+            uiXfTarget = deck; schedFired = id;
+        }
     }
 
     // ---- deck: tempo e spin

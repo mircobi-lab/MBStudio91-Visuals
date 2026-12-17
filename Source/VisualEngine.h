@@ -38,10 +38,20 @@ public:
     void tap()                             { pendingTap = true; }
     void downbeat()                        { pendingDownbeat = true; }
     void goTo (int deck)                   { pendingGo = deck; }
+    // Scaletta: passaggio al deck esattamente quando il battito visivo raggiunge atBeat, in "seconds" secondi
+    // (0 = taglio). Dal thread dei messaggi; un nuovo appuntamento sostituisce il precedente.
+    void scheduleGo (int deck, double atBeat, double seconds, int id)
+    {
+        const juce::SpinLock::ScopedLockType sl (schedLock);
+        sched = { true, deck, atBeat, seconds, id };
+    }
+    void cancelSchedule()                  { const juce::SpinLock::ScopedLockType sl (schedLock); sched.on = false; }
+    std::atomic<int> schedFired { 0 };     // id dell'ultimo appuntamento scattato
     void stopXf()                          { xfAnim.active = false; }
 
     // Letture per l'interfaccia
     std::atomic<float> uiBpm { 120 }, uiBass { 0 }, uiMid { 0 }, uiHigh { 0 }, uiLevel { 0 }, uiOnset { 0 }, uiPhase { 0 }, uiBar { 0 }, uiFps { 0 };
+    std::atomic<double> uiVb { 0 };       // battito visivo assoluto (battute = uiVb / 4)
     std::atomic<int> uiSource { 2 };       // 0 host, 1 audio, 2 interno, 3 tap
     std::atomic<bool> uiXfRunning { false };
     std::atomic<int> uiXfTarget { 0 };
@@ -100,6 +110,8 @@ private:
     struct Spin { double ang = 0, off = 0, key = 0; bool hasKey = false; } spin[2];
 
     std::atomic<bool> pendingTap { false }, pendingDownbeat { false };
+    juce::SpinLock schedLock;
+    struct { bool on = false; int deck = 0; double at = 0, secs = 0; int id = 0; } sched;
     std::atomic<int> pendingGo { -1 };
     bool prevTap = false, prevDown = false, prevGoA = false, prevGoB = false;
 
