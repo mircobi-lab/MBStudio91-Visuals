@@ -2,7 +2,7 @@ name: Build MBStudio91 Visuals
 
 on:
   push:
-    branches: [ main ]
+    branches: [ '**' ]   # build su ogni ramo; la Release parte solo da main e dai tag
     tags: [ 'v*' ]
   workflow_dispatch:
 
