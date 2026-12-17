@@ -125,6 +125,28 @@ al prossimo avvio (dopo i 37 integrati).
 Il **Lab** di MBVX (pulsante *Lab*) crea preset nuovi partendo da una foto, un video o una descrizione:
 *Esporta .glsl* scarica il file da mettere in quella cartella e il preset compare anche nel plugin.
 
+## Video sui deck
+
+Il tasto *Video...* di ogni deck carica una clip (MOV, MP4, MKV, AVI, MPG, GIF con ProRes, H.264, HEVC, VP8/VP9,
+DNxHD, MJPEG, PNG) e la manda su `iChannel0`, come i video di MBVX. Se lo shader del deck non usa `iChannel0`
+il deck passa da solo al preset *Media*. La clip gira in loop alla sua velocità; il LED verde del tasto indica
+che è caricata, un secondo clic apre il menu per cambiarla o toglierla. Il percorso resta salvato nel progetto.
+
+La lettura usa le librerie di [deckard-ffmpeg](https://github.com/timsoret/deckard-ffmpeg), un fork LGPL di
+FFmpeg 9.1 con decodifica ProRes e conversioni 10/12 bit più veloci su processori x86 con AVX2 (come il
+MacBook Pro 2019). Le clip più grandi del Full HD vengono ridotte a 1920×1080 nel thread del video, con la
+conversione divisa su tutti i core, e il deck nascosto non carica fotogrammi.
+
+Misure del 17 dicembre 2026 su Linux x86_64 a 2 core con clip 4K di prova (100 fotogrammi):
+
+| Clip | FFmpeg 9.1 | deckard-ffmpeg |
+|---|---|---|
+| ProRes 422 HQ 10 bit, decodifica e RGBA | 2,58 s | 2,02 s |
+| ProRes 4444 12 bit, decodifica e RGBA | 5,46 s | 2,81 s |
+
+Nel plugin la stessa clip 4444 passava da 16 a 25 fotogrammi al secondo (la sua velocità piena) dopo aver
+diviso la conversione su più thread. I numeri sul Mac sono da misurare. L'AV1 non è incluso.
+
 ## Caleidoscopi 1 / 2 / 4 / 8
 
 **Caleidoscopi** (pannello MIX) divide l'immagine in 1, 2 (2×1), 4 (2×2) o 8 (4×2) caleidoscopi affiancati; le celle
@@ -214,6 +236,15 @@ cmake -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --config Release
 ```
 
+Per i video dei deck servono prima le librerie di deckard-ffmpeg (serve `nasm`):
+
+```bash
+scripts/build_ffmpeg.sh ffmpeg-local
+cmake -B build -DCMAKE_BUILD_TYPE=Release -DMBV_FFMPEG_DIR=$PWD/ffmpeg-local
+```
+
+Senza `MBV_FFMPEG_DIR` il plugin si compila uguale, con il tasto *Video...* che avvisa che il video non c'è.
+
 Artefatti in `build/MBStudio91Visuals_artefacts/Release/{VST3,AU,Standalone}`.
 Il workflow `.github/workflows/build.yml` compila macOS (universale, firmato ad hoc), Windows e Linux e,
 per i tag `v*`, pubblica una Release con gli zip.
@@ -245,4 +276,8 @@ scarto 1,5 ms.
   Technologies GmbH. L'uso del logo VST non è richiesto.
 - Font in `MBStudioUI/fonts/`: Bebas Neue (© Dharma Type) e Antonio (© Vernon Adams; istanze statiche 100/300/700
   generate dal font variabile con fontTools), entrambi **SIL Open Font License 1.1** (testi in `OFL-*.txt`).
+- [deckard-ffmpeg](https://github.com/timsoret/deckard-ffmpeg) (fork di FFmpeg 9.1, versione in `DECKARD_REF` nel
+  workflow): **LGPL 2.1 o successiva**, compilato senza parti GPL e collegato in modo statico. Il sorgente del plugin
+  e lo script `scripts/build_ffmpeg.sh` sono pubblici, quindi chiunque può ricompilare il plugin con un'altra
+  versione delle librerie. FFmpeg è un marchio di Fabrice Bellard.
 - Logo MBSTUDIO91™ in `MBStudioUI/brand/`: marchio di MBStudio91, non coperto dalla licenza AGPL del codice.

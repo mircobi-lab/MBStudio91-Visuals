@@ -6,6 +6,10 @@ on:
     tags: [ 'v*' ]
   workflow_dispatch:
 
+env:
+  # deckard-ffmpeg (fork LGPL di FFmpeg 9.1) per l'ingresso video dei deck: versione fissata
+  DECKARD_REF: deckard-9.1-p9.1
+
 concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
@@ -16,8 +20,27 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Cache deckard-ffmpeg
+        id: ffcache
+        uses: actions/cache@v4
+        with:
+          path: ffmpeg-mac
+          key: deckard-mac-${{ env.DECKARD_REF }}-${{ hashFiles('scripts/build_ffmpeg.sh') }}
+      - name: deckard-ffmpeg (Intel + Apple Silicon)
+        if: steps.ffcache.outputs.cache-hit != 'true'
+        run: |
+          brew install nasm
+          DECKARD_SRC=$PWD/ffsrc-arm bash scripts/build_ffmpeg.sh ffmpeg-arm64 arm64
+          DECKARD_SRC=$PWD/ffsrc-x86 bash scripts/build_ffmpeg.sh ffmpeg-x86_64 x86_64
+          mkdir -p ffmpeg-mac/lib
+          cp -R ffmpeg-arm64/include ffmpeg-mac/
+          cp ffmpeg-arm64/COPYING.LGPLv2.1 ffmpeg-arm64/DECKARD-VERSION.txt ffmpeg-mac/
+          for l in avformat avcodec swscale avutil; do
+            lipo -create ffmpeg-arm64/lib/lib$l.a ffmpeg-x86_64/lib/lib$l.a -output ffmpeg-mac/lib/lib$l.a
+          done
+          lipo -info ffmpeg-mac/lib/libavcodec.a
       - name: Configure
-        run: cmake -B build -G Xcode -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="x86_64;arm64" -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0
+        run: cmake -B build -G Xcode -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="x86_64;arm64" -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0 -DMBV_FFMPEG_DIR=$PWD/ffmpeg-mac
       - name: Build
         run: cmake --build build --config Release --parallel 3
       - name: Ad-hoc codesign
@@ -43,8 +66,32 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Cache deckard-ffmpeg
+        id: ffcache
+        uses: actions/cache@v4
+        with:
+          path: ffmpeg-win
+          key: deckard-win-${{ env.DECKARD_REF }}-${{ hashFiles('scripts/build_ffmpeg.sh') }}
+      - uses: ilammy/msvc-dev-cmd@v1
+        if: steps.ffcache.outputs.cache-hit != 'true'
+        with:
+          arch: x64
+      - uses: msys2/setup-msys2@v2
+        if: steps.ffcache.outputs.cache-hit != 'true'
+        with:
+          msystem: UCRT64
+          path-type: inherit
+          install: make diffutils
+          pacboy: nasm:p
+      - name: deckard-ffmpeg (MSVC)
+        if: steps.ffcache.outputs.cache-hit != 'true'
+        shell: msys2 {0}
+        run: |
+          # il link.exe di MSYS2 coprirebbe quello di Visual Studio
+          rm -f /usr/bin/link.exe
+          DECKARD_SRC="$(cygpath -u "$GITHUB_WORKSPACE")/ffsrc" bash scripts/build_ffmpeg.sh "$(cygpath -u "$GITHUB_WORKSPACE")/ffmpeg-win"
       - name: Configure
-        run: cmake -B build -A x64 -DCMAKE_BUILD_TYPE=Release
+        run: cmake -B build -A x64 -DCMAKE_BUILD_TYPE=Release -DMBV_FFMPEG_DIR="${{ github.workspace }}/ffmpeg-win"
       - name: Build
         run: cmake --build build --config Release --parallel 3
       - uses: actions/upload-artifact@v4
@@ -62,9 +109,18 @@ jobs:
       - name: Dipendenze
         run: |
           sudo apt-get update
-          sudo apt-get install -y libasound2-dev libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxext-dev libxcomposite-dev libxi-dev libfreetype6-dev libfontconfig1-dev libgl1-mesa-dev libglu1-mesa-dev
+          sudo apt-get install -y libasound2-dev libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxext-dev libxcomposite-dev libxi-dev libfreetype6-dev libfontconfig1-dev libgl1-mesa-dev libglu1-mesa-dev nasm
+      - name: Cache deckard-ffmpeg
+        id: ffcache
+        uses: actions/cache@v4
+        with:
+          path: ffmpeg-linux
+          key: deckard-linux-${{ env.DECKARD_REF }}-${{ hashFiles('scripts/build_ffmpeg.sh') }}
+      - name: deckard-ffmpeg
+        if: steps.ffcache.outputs.cache-hit != 'true'
+        run: DECKARD_SRC=$PWD/ffsrc bash scripts/build_ffmpeg.sh ffmpeg-linux
       - name: Configure
-        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DMBV_FFMPEG_DIR=$PWD/ffmpeg-linux
       - name: Build
         run: cmake --build build --parallel 3
       - uses: actions/upload-artifact@v4
@@ -103,6 +159,8 @@ jobs:
               Dopo la copia: xattr -dr com.apple.quarantine sul plugin e sull'app.
             - Windows: MBStudio91-Visuals-Windows.zip (cartella VST3 e app).
             - Linux: MBStudio91-Visuals-Linux.zip.
+            Ingresso video dei deck con deckard-ffmpeg ${{ env.DECKARD_REF }} (LGPL 2.1+, https://github.com/timsoret/deckard-ffmpeg),
+            compilato da scripts/build_ffmpeg.sh di questo repository.
           files: |
             dist/MBStudio91-Visuals-macOS/*.zip
             dist/MBStudio91-Visuals-Windows.zip

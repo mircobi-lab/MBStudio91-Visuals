@@ -6,6 +6,7 @@
 #include "ShaderLibrary.h"
 #include "LightsEngine.h"
 #include "FxChain.h"
+#include "VideoSource.h"
 
 /*  Rendering OpenGL 3.2 core (GLSL 1.50): due deck su FBO a risoluzione ridotta, mix + palette su un
     buffer "a pixel grossi" (dimensione Pixel), ingrandimento NEAREST a schermo. Tutto gira sul thread GL
@@ -30,6 +31,7 @@ public:
     juce::Image deckThumbnail (int deck) const;
     void setOutputSize (int w, int h);
     void setPaletteColours (juce::Colour c1, juce::Colour c2, juce::Colour c3, juce::Colour mono);
+    void setVideoSources (VideoSource* a, VideoSource* b) { videoSrc[0] = a; videoSrc[1] = b; }
     float fps() const                       { return fpsValue.load(); }
 
 private:
@@ -41,6 +43,9 @@ private:
         juce::String code, compiledCode, error;
         Fbo fb, tfb; bool visible = true;
         juce::Image thumb { juce::Image::ARGB, 192, 108, true };
+        // video su iChannel0
+        GLuint vtex = 0; int vw = 0, vh = 0; juce::uint64 vseq = 0; bool vReady = false;
+        std::vector<juce::uint8> vbuf;
     };
 
     Fbo makeFbo (int w, int h);
@@ -52,6 +57,7 @@ private:
     Program* postProgram (const ShaderLibrary::PostConfig&);
     void setPostUniforms (Program& p, const VisualEngine::Frame& fr, int w, int h);
     void readThumb (int d);
+    void updateVideo (int d);
     void ensureSizes();
     void captureLights (GLuint srcFb, int w, int h);
     void pollLights (const VisualEngine::Frame& fr);
@@ -65,6 +71,7 @@ private:
     VisualEngine& engine;
     LightsEngine& lights;
     mbv::FxChain& fxChain;
+    VideoSource* videoSrc[2] { nullptr, nullptr };
     std::vector<mbv::FxNode> fxNodes; int fxVer = -1, fxW = 0, fxH = 0;
     Fbo fxFb[2]; std::vector<std::array<Fbo, 2>> fxHist; std::vector<int> fxHistCur;
     std::map<juce::String, Program> fxProgs; std::set<juce::String> fxFailed;

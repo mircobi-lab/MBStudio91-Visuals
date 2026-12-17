@@ -44,9 +44,10 @@ private:
         juce::Label title; juce::ComboBox preset; std::unique_ptr<Apvts::ComboBoxAttachment> presetAtt;
         juce::ImageComponent thumb;
         Knob p1, p2, speed, react, rot, spin;
-        juce::TextButton spinMode { "Free" }, spinReset { "0" }, edit { "Shader..." };
+        juce::TextButton spinMode { "Free" }, spinReset { "0" }, edit { "Shader..." }, video { "Video..." };
         std::unique_ptr<Apvts::ButtonAttachment> spinAtt;
         juce::Label error;
+        juce::String videoError;
     };
 
     void makeKnob (Knob&, const juce::String& id, const juce::String& label, std::function<juce::String (double)> fmt = nullptr);
@@ -59,6 +60,8 @@ private:
     void learnMenu (const juce::String& paramID, juce::Component& anchor);
     void refreshDisplays();
     void openShaderEditor (int deck);
+    void videoMenu (int deck);
+    std::unique_ptr<juce::FileChooser> videoChooser;
 
     MBVisualsProcessor& proc;
     MBLookAndFeel lnf;

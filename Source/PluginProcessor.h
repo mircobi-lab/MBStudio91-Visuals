@@ -8,6 +8,7 @@
 #include "LightsEngine.h"
 #include "FxChain.h"
 #include "Scaletta.h"
+#include "VideoSource.h"
 
 class StageComponent;
 class ProjectorWindow;
@@ -61,6 +62,11 @@ public:
     void setCustomCode (int deck, const juce::String& code);
     juce::String customCode (int deck) const        { return customCodes[deck]; }
     juce::String effectiveCode (int deck) const;
+
+    // Video del deck su iChannel0 (deckard-ffmpeg). Se lo shader del deck non usa iChannel0 passa al preset Media.
+    bool loadVideo (int deck, const juce::File& file, juce::String& error);
+    void clearVideo (int deck);
+    VideoSource video[2];
     void refreshDeckShaders();
 
     // Colori

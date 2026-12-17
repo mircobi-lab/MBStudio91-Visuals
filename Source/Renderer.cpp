@@ -137,7 +137,13 @@ void Renderer::newOpenGLContextCreated()
 void Renderer::openGLContextClosing()
 {
     glReady = false;
-    for (auto& d : decks) { if (d.prog.prog) glDeleteProgram (d.prog.prog); d.prog = {}; d.ok = false; d.compiledCode.clear(); freeFbo (d.fb); freeFbo (d.tfb); }
+    for (auto& d : decks)
+    {
+        if (d.prog.prog) glDeleteProgram (d.prog.prog);
+        d.prog = {}; d.ok = false; d.compiledCode.clear(); freeFbo (d.fb); freeFbo (d.tfb);
+        if (d.vtex) glDeleteTextures (1, &d.vtex);
+        d.vtex = 0; d.vw = d.vh = 0; d.vseq = 0; d.vReady = false;
+    }
     for (auto& kv : postCache) glDeleteProgram (kv.second.prog);
     postCache.clear();
     freeFbo (mixFb[0]); freeFbo (mixFb[1]); freeFbo (pixFb); freeFbo (thumbFbo);
@@ -227,8 +233,9 @@ void Renderer::drawDeck (int i, const VisualEngine::Frame& fr, const Fbo& T)
     const float rot = fr.deckRot[i];
     u1f ("iRot", rot); { const GLint l = P.loc ("iRotCS"); if (l >= 0) glUniform2f (l, std::cos (rot), std::sin (rot)); }
     { const GLint l = P.loc ("iMouse"); if (l >= 0) glUniform4f (l, 0, 0, 0, 0); }
-    u1f ("iChannel0Ready", 0.f); { const GLint l = P.loc ("iChannelRes"); if (l >= 0) glUniform2f (l, 1, 1); }
-    glActiveTexture (GL_TEXTURE0); glBindTexture (GL_TEXTURE_2D, blackTex); u1i ("iChannel0", 0);
+    u1f ("iChannel0Ready", d.vReady ? 1.f : 0.f);
+    { const GLint l = P.loc ("iChannelRes"); if (l >= 0) glUniform2f (l, d.vReady ? (float) d.vw : 1.f, d.vReady ? (float) d.vh : 1.f); }
+    glActiveTexture (GL_TEXTURE0); glBindTexture (GL_TEXTURE_2D, d.vReady ? d.vtex : blackTex); u1i ("iChannel0", 0);
     glActiveTexture (GL_TEXTURE1); glBindTexture (GL_TEXTURE_2D, audioTex); u1i ("iAudio", 1);
     glActiveTexture (GL_TEXTURE2); glBindTexture (GL_TEXTURE_2D, histTex);  u1i ("iSpecHist", 2);
     glActiveTexture (GL_TEXTURE3); glBindTexture (GL_TEXTURE_2D, auxTex);   u1i ("iAux", 3);
@@ -271,6 +278,31 @@ void Renderer::setPostUniforms (Program& p, const VisualEngine::Frame& fr, int w
         for (int i = 0; i < 4; ++i) { const GLint l = p.loc (names[i]); if (l >= 0) glUniform3f (l, palC[i][0], palC[i][1], palC[i][2]); }
     }
     u1i ("uA", 0); u1i ("uB", 1); u1i ("uPrev", 2); u1i ("uT", 0);
+}
+
+void Renderer::updateVideo (int i)
+{
+    auto& d = decks[i];
+    auto* src = videoSrc[i];
+    if (src == nullptr || ! src->isOpen()) { d.vReady = false; d.vseq = 0; return; }
+    int w = 0, h = 0;
+    if (! src->takeFrame (d.vbuf, w, h, d.vseq)) return;      // nessun fotogramma nuovo: resta quello caricato
+    glPixelStorei (GL_UNPACK_ALIGNMENT, 4);
+    if (d.vtex == 0 || w != d.vw || h != d.vh)
+    {
+        if (d.vtex == 0) d.vtex = makeTex (1, 1, GL_RGBA8, GL_RGBA, nullptr, true);
+        glBindTexture (GL_TEXTURE_2D, d.vtex);
+        glTexImage2D (GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0, GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV, d.vbuf.data());
+        d.vw = w; d.vh = h;
+    }
+    else
+    {
+        // BGRA + 8_8_8_8_REV è il formato nativo dei driver Mac e Windows: caricamento senza conversioni
+        glBindTexture (GL_TEXTURE_2D, d.vtex);
+        glTexSubImage2D (GL_TEXTURE_2D, 0, 0, 0, w, h, GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV, d.vbuf.data());
+    }
+    glPixelStorei (GL_UNPACK_ALIGNMENT, 1);
+    d.vReady = true;
 }
 
 void Renderer::readThumb (int i)
@@ -332,6 +364,7 @@ void Renderer::renderOpenGL()
         auto& d = decks[i];
         d.visible = i ? showB : showA;
         const bool thumbNow = slot == (i ? 4 : 0);
+        if (d.visible || thumbNow) updateVideo (i);         // il deck nascosto non carica fotogrammi
         if (d.visible) drawDeck (i, fr, d.fb);
         else if (thumbNow) drawDeck (i, fr, d.tfb);
         if (thumbNow) readThumb (i);

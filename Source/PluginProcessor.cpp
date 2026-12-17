@@ -16,6 +16,7 @@ MBVisualsProcessor::MBVisualsProcessor()
     stageComp->onDoubleClick = [this] { showProjector (projectorOpen() ? -1 : juce::jmax (0, projDisplay)); };
     apvts.addParameterListener (ids::deck (0, ids::preset), this);
     apvts.addParameterListener (ids::deck (1, ids::preset), this);
+    renderer.setVideoSources (&video[0], &video[1]);
     loadStateProps();
     refreshDeckShaders();
     renderer.setPaletteColours (palCols[0], palCols[1], palCols[2], palCols[3]);
@@ -25,6 +26,7 @@ MBVisualsProcessor::MBVisualsProcessor()
 MBVisualsProcessor::~MBVisualsProcessor()
 {
     stopTimer();
+    for (auto& v : video) v.close();
     toneGen.reset();
     projector.reset();
     renderer.detach();
@@ -182,6 +184,33 @@ void MBVisualsProcessor::setCustomCode (int d, const juce::String& code)
     refreshDeckShaders();
 }
 
+bool MBVisualsProcessor::loadVideo (int d, const juce::File& f, juce::String& err)
+{
+    d = juce::jlimit (0, 1, d);
+    // oltre il Full HD il deck non ne guadagna (i deck girano alla risoluzione d'uscita o meno):
+    // ridurre nel thread del video costa meno che caricare sulla GPU fotogrammi 4K
+    if (! video[d].open (f, 1920, 1080, err)) { apvts.state.setProperty (d == 0 ? state::videoA : state::videoB, "", nullptr); return false; }
+    apvts.state.setProperty (d == 0 ? state::videoA : state::videoB, f.getFullPathName(), nullptr);
+    if (! effectiveCode (d).contains ("iChannel0"))
+    {
+        const int media = library.indexOf ("Media");
+        if (media >= 0)
+        {
+            if (customCodes[d].isNotEmpty()) setCustomCode (d, {});
+            if (auto* p = apvts.getParameter (ids::deck (d, ids::preset)))
+                p->setValueNotifyingHost (p->convertTo0to1 ((float) media));
+        }
+    }
+    return true;
+}
+
+void MBVisualsProcessor::clearVideo (int d)
+{
+    d = juce::jlimit (0, 1, d);
+    video[d].close();
+    apvts.state.setProperty (d == 0 ? state::videoA : state::videoB, "", nullptr);
+}
+
 juce::Colour MBVisualsProcessor::palColour (int i) const { return palCols[juce::jlimit (0, 3, i)]; }
 
 void MBVisualsProcessor::setPalColour (int i, juce::Colour c)
@@ -238,6 +267,13 @@ void MBVisualsProcessor::loadStateProps()
     projDisplay = (int) st.getProperty (state::projDisplay, -1);
     outW = (int) st.getProperty (state::outW, 1280); outH = (int) st.getProperty (state::outH, 720);
     renderer.setOutputSize (outW, outH);
+    for (int d = 0; d < 2; ++d)
+    {
+        const juce::File vf (st.getProperty (d == 0 ? state::videoA : state::videoB, "").toString());
+        juce::String err;
+        if (vf.existsAsFile()) { if (video[d].file() != vf) video[d].open (vf, 1920, 1080, err); }
+        else video[d].close();
+    }
     if (st.hasProperty ("lights")) { juce::String err; lights.loadJson (st.getProperty ("lights").toString(), err); }
     if (st.hasProperty ("fx")) fx.fromVar (juce::JSON::parse (st.getProperty ("fx").toString()));
     if (st.hasProperty ("scaletta")) scaletta.fromVar (juce::JSON::parse (st.getProperty ("scaletta").toString()));

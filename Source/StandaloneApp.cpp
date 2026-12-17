@@ -4,7 +4,7 @@
       perché l'audio in uscita va alle casse e non torna in BlackHole);
     - all'avvio prova a scegliere BlackHole come ingresso predefinito, se presente;
     - MIDI: apre automaticamente tutti i dispositivi MIDI collegati (per i controller);
-    - argomenti da riga di comando per i test (--preset-a N, --preset-b N, --palette N, --pixel N, --xf V, --shot FILE). */
+    - argomenti da riga di comando per i test (--preset-a N, --preset-b N, --palette N, --pixel N, --xf V, --shot FILE, --video-a FILE, --video-b FILE). */
 
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
@@ -93,6 +93,7 @@ public:
             else if (a == "--show-rete") juce::Timer::callAfterDelay (600, [proc] { if (auto* ed = dynamic_cast<MBVisualsEditor*> (proc->getActiveEditor())) ed->showFx(); });
             else if (a == "--show-scaletta") juce::Timer::callAfterDelay (600, [proc] { if (auto* ed = dynamic_cast<MBVisualsEditor*> (proc->getActiveEditor())) ed->showScore(); });
             else if (a == "--show-comandi") juce::Timer::callAfterDelay (600, [proc] { if (auto* ed = dynamic_cast<MBVisualsEditor*> (proc->getActiveEditor())) ed->showCommands(); });
+            else if (a == "--video-a" || a == "--video-b") { juce::String err; if (! proc->loadVideo (a == "--video-a" ? 0 : 1, juce::File (v), err)) { DBG ("video: " << err); } }
             else if (a == "--lights") { juce::String err; if (! proc->lights.loadJson (juce::File (v).loadFileAsString(), err)) { DBG ("patch luci: " << err); } }
         }
     }

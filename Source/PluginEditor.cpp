@@ -256,6 +256,10 @@ void MBVisualsEditor::setupDeck (int i)
     d.edit.setTooltip ("Apre l'editor dello shader di questo deck (GLSL, mainImage)");
     d.edit.onClick = [this, i] { openShaderEditor (i); };
     addAndMakeVisible (d.edit);
+    d.video.setTooltip ("Clip video su iChannel0 del deck (ProRes, H.264, HEVC, VP9, DNxHD, MJPEG...). Il LED verde indica un video caricato.");
+    d.video.getProperties().set ("led", true); d.video.getProperties().set ("ledColour", "ff3ee05c");
+    d.video.onClick = [this, i] { videoMenu (i); };
+    addAndMakeVisible (d.video);
     d.error.setFont (uiFont (10.f)); d.error.setColour (juce::Label::textColourId, C::ledRed); d.error.setJustificationType (juce::Justification::topLeft);
     addAndMakeVisible (d.error);
 }
@@ -388,13 +392,40 @@ void MBVisualsEditor::timerCallback()
         auto& d = decks[i];
         d.thumb.setImage (proc.renderer.deckThumbnail (i));
         const auto err = proc.renderer.deckError (i);
-        d.error.setText (err.isNotEmpty() ? "Errore shader: " + err.upToFirstOccurrenceOf ("\n", false, false) : juce::String(), juce::dontSendNotification);
+        d.error.setText (err.isNotEmpty() ? "Errore shader: " + err.upToFirstOccurrenceOf ("\n", false, false)
+                                           : d.videoError.isNotEmpty() ? "Video: " + d.videoError : juce::String(), juce::dontSendNotification);
+        d.video.setToggleState (proc.video[i].isOpen(), juce::dontSendNotification);
         d.spinMode.setButtonText (d.spinMode.getToggleState() ? "Tempo" : "Free");
     }
     if (! stageHere && ! proc.projectorOpen()) takeStage();
 }
 
 //==============================================================================
+void MBVisualsEditor::videoMenu (int i)
+{
+    auto load = [this, i]
+    {
+        videoChooser = std::make_unique<juce::FileChooser> ("Video per il deck " + juce::String (i == 0 ? "A" : "B"),
+            proc.video[i].file().existsAsFile() ? proc.video[i].file().getParentDirectory() : juce::File::getSpecialLocation (juce::File::userMoviesDirectory),
+            "*.mov;*.mp4;*.m4v;*.mkv;*.webm;*.avi;*.mpg;*.mts;*.ts;*.gif");
+        videoChooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles,
+            [this, i] (const juce::FileChooser& fc)
+            {
+                const auto f = fc.getResult();
+                if (! f.existsAsFile()) return;
+                juce::String err;
+                decks[i].videoError = proc.loadVideo (i, f, err) ? juce::String() : err;
+            });
+    };
+    if (! VideoSource::available()) { decks[i].videoError = "questa versione non include la lettura dei video"; return; }
+    if (! proc.video[i].isOpen()) { load(); return; }
+    juce::PopupMenu m;
+    m.addSectionHeader (proc.video[i].file().getFileName());
+    m.addItem ("Cambia video...", load);
+    m.addItem ("Togli video", [this, i] { proc.clearVideo (i); decks[i].videoError.clear(); });
+    m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (&decks[i].video));
+}
+
 void MBVisualsEditor::paint (juce::Graphics& g)
 {
     ui::paintChassis (g, getLocalBounds());
@@ -492,6 +523,7 @@ void MBVisualsEditor::layoutDeck (Deck& d, juce::Rectangle<int> r)
 {
     auto top = r.removeFromTop (22);
     d.title.setBounds (top.removeFromLeft (60)); d.edit.setBounds (top.removeFromRight (70).reduced (0, 1)); top.removeFromRight (4);
+    d.video.setBounds (top.removeFromRight (68).reduced (0, 1)); top.removeFromRight (4);
     d.preset.setBounds (top);
     r.removeFromTop (6);
     auto tr = r.removeFromTop (72);

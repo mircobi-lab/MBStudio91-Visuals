@@ -79,7 +79,42 @@ target_sources(MBStudio91Visuals PRIVATE
     Source/FxChain.cpp
     Source/Scaletta.cpp
     Source/Comandi.cpp
-    Source/LiveWindows.cpp)
+    Source/LiveWindows.cpp
+    Source/VideoSource.cpp)
+
+# Ingresso video dei deck: librerie statiche di deckard-ffmpeg (LGPL 2.1+, scripts/build_ffmpeg.sh).
+# Senza MBV_FFMPEG_DIR il plugin si compila lo stesso, senza video.
+set(MBV_FFMPEG_DIR "" CACHE PATH "Cartella con include/ e lib/ di deckard-ffmpeg")
+if(MBV_FFMPEG_DIR AND EXISTS "${MBV_FFMPEG_DIR}/include/libavcodec/avcodec.h")
+    set(MBV_FF_LIBS "")
+    foreach(lib avformat avcodec swscale avutil)       # ordine di collegamento: chi usa prima di chi è usato
+        if(EXISTS "${MBV_FFMPEG_DIR}/lib/lib${lib}.a")
+            list(APPEND MBV_FF_LIBS "${MBV_FFMPEG_DIR}/lib/lib${lib}.a")
+        elseif(EXISTS "${MBV_FFMPEG_DIR}/lib/${lib}.lib")
+            list(APPEND MBV_FF_LIBS "${MBV_FFMPEG_DIR}/lib/${lib}.lib")
+        else()
+            message(FATAL_ERROR "deckard-ffmpeg: manca lib${lib} in ${MBV_FFMPEG_DIR}/lib")
+        endif()
+    endforeach()
+    target_include_directories(MBStudio91Visuals PRIVATE "${MBV_FFMPEG_DIR}/include")
+    target_compile_definitions(MBStudio91Visuals PRIVATE MBV_HAS_VIDEO=1)
+    target_link_libraries(MBStudio91Visuals PRIVATE ${MBV_FF_LIBS})
+    if(WIN32)
+        target_link_libraries(MBStudio91Visuals PRIVATE bcrypt)
+    elseif(NOT APPLE)
+        target_link_libraries(MBStudio91Visuals PRIVATE m pthread)
+        # l'assembly x86 di FFmpeg in un .so (VST3): stesse opzioni delle librerie condivise di FFmpeg;
+        # --exclude-libs non esporta i simboli av* dal plugin
+        target_link_options(MBStudio91Visuals INTERFACE -Wl,-Bsymbolic -Wl,--exclude-libs,ALL)
+    endif()
+    if(MSVC)
+        # le librerie di FFmpeg sono C compilato con cl: niente avvisi sulle CRT
+        target_link_options(MBStudio91Visuals PRIVATE /IGNORE:4099 /IGNORE:4217)
+    endif()
+    message(STATUS "Video: deckard-ffmpeg da ${MBV_FFMPEG_DIR}")
+else()
+    message(STATUS "Video: deckard-ffmpeg non trovato, deck senza ingresso video")
+endif()
 
 if(TARGET MBStudio91Visuals_Standalone)
     target_sources(MBStudio91Visuals_Standalone PRIVATE Source/StandaloneApp.cpp)

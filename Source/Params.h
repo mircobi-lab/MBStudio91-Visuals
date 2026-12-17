@@ -71,5 +71,7 @@ namespace state
     inline constexpr const char* projDisplay = "projDisplay";
     inline constexpr const char* outW      = "outW";
     inline constexpr const char* outH      = "outH";
+    inline constexpr const char* videoA    = "videoA";      // clip video del deck (percorso completo)
+    inline constexpr const char* videoB    = "videoB";
 }
 }
