@@ -1,4 +1,5 @@
 #include "PluginProcessor.h"
+#include "Push2Surface.h"
 #include "PluginEditor.h"
 #include "StageComponent.h"
 #include "ProjectorWindow.h"
@@ -25,6 +26,7 @@ MBVisualsProcessor::MBVisualsProcessor()
 MBVisualsProcessor::~MBVisualsProcessor()
 {
     stopTimer();
+    push.reset();                               // prima di tutto: luci spente, Push restituito ad Ableton Live
     toneGen.reset();
     projector.reset();
     renderer.detach();
@@ -147,6 +149,8 @@ void MBVisualsProcessor::timerCallback()
 {
     if (shadersDirty.exchange (false)) refreshDeckShaders();
     scaletta.tick();
+    if (pushOn && push == nullptr && ++pushDelay > 60 && juce::SystemStats::getEnvironmentVariable ("MBV_NO_PUSH", {}).isEmpty())
+        push = std::make_unique<Push2Surface> (*this);
     if (testTone && toneGen == nullptr) toneGen = std::make_unique<ToneGen> (*this);
     // MIDI learn: il primo CC che arriva viene assegnato al parametro in attesa
     if (learnTarget.isNotEmpty())
@@ -241,6 +245,7 @@ void MBVisualsProcessor::loadStateProps()
     if (st.hasProperty ("lights")) { juce::String err; lights.loadJson (st.getProperty ("lights").toString(), err); }
     if (st.hasProperty ("fx")) fx.fromVar (juce::JSON::parse (st.getProperty ("fx").toString()));
     if (st.hasProperty ("scaletta")) scaletta.fromVar (juce::JSON::parse (st.getProperty ("scaletta").toString()));
+    if (st.hasProperty ("push2")) setPushEnabled ((bool) st.getProperty ("push2"));
     {
         const juce::ScopedLock sl (midiLock);
         midiMap.clear();
@@ -260,6 +265,7 @@ void MBVisualsProcessor::getStateInformation (juce::MemoryBlock& dest)
     st.setProperty ("lights", lights.toJson(), nullptr);
     st.setProperty ("fx", juce::JSON::toString (fx.toVar(), true), nullptr);
     st.setProperty ("scaletta", juce::JSON::toString (scaletta.toVar(), true), nullptr);
+    st.setProperty ("push2", pushOn, nullptr);
     {
         const juce::ScopedLock sl (midiLock);
         st.removeChild (st.getChildWithName ("MidiMap"), nullptr);
@@ -285,3 +291,11 @@ void MBVisualsProcessor::setStateInformation (const void* data, int size)
 juce::AudioProcessorEditor* MBVisualsProcessor::createEditor() { return new MBVisualsEditor (*this); }
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new MBVisualsProcessor(); }
+
+void MBVisualsProcessor::setPushEnabled (bool on)
+{
+    pushOn = on;
+    apvts.state.setProperty ("push2", on, nullptr);
+    if (! on) push.reset();
+    else pushDelay = 61;                        // acceso a mano: parte al prossimo giro del timer
+}

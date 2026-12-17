@@ -11,6 +11,7 @@
 
 class StageComponent;
 class ProjectorWindow;
+class Push2Surface;
 
 class MBVisualsProcessor : public juce::AudioProcessor,
                            private juce::AudioProcessorValueTreeState::Listener,
@@ -74,6 +75,11 @@ public:
     juce::String midiMapDescription() const;
     void clearMidiMap()                               { const juce::ScopedLock sl (midiLock); midiMap.clear(); }
 
+    // Ableton Push 2 come pannello (porte MIDI aperte direttamente; parte 2 s dopo l'avvio, così gli scanner dei plugin non lo toccano)
+    void setPushEnabled (bool);
+    bool pushEnabled() const                        { return pushOn; }
+    Push2Surface* pushSurface() const               { return push.get(); }
+
     std::atomic<int> outW { 1280 }, outH { 720 };
     std::atomic<bool> testTone { false };           // solo per i test: segnale sintetico (cassa a 128 BPM) senza scheda audio
 
@@ -86,6 +92,8 @@ private:
 
     std::unique_ptr<StageComponent> stageComp;
     std::unique_ptr<ProjectorWindow> projector;
+    std::unique_ptr<Push2Surface> push;
+    bool pushOn = true; int pushDelay = 0;
     int projDisplay = -1;
     juce::String customCodes[2];
     juce::Colour palCols[4] { juce::Colour (0xff00d4ff), juce::Colour (0xffffb547), juce::Colour (0xffff5470), juce::Colour (0xff00ff66) };

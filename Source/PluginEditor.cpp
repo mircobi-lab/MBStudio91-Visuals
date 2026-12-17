@@ -3,6 +3,7 @@
 #include "ShaderEditorWindow.h"
 #include "LightsWindow.h"
 #include "LiveWindows.h"
+#include "Push2Surface.h"
 
 #include "MBStudioAccess.h"
 #include "MBStudioLookAndFeel.h"
@@ -98,13 +99,23 @@ MBVisualsEditor::MBVisualsEditor (MBVisualsProcessor& p) : AudioProcessorEditor 
     learnBtn.setTooltip ("MIDI Learn: clic destro su un cursore o menu, scegli 'Assegna', poi muovi un controllo MIDI (CC). Clic qui per annullare. Note fisse: C1 tap, C#1 primo battito, D1/D#1 vai ad A/B, E1 strobo");
     learnBtn.onClick = [this] { proc.cancelMidiLearn(); };
     addAndMakeVisible (learnBtn);
-    midiBtn.setTooltip ("Mostra le assegnazioni MIDI");
+    midiBtn.setTooltip ("Assegnazioni MIDI e pannello Ableton Push 2");
     midiBtn.onClick = [this]
     {
         juce::PopupMenu m; m.addSectionHeader ("Assegnazioni MIDI");
         for (auto line : juce::StringArray::fromLines (proc.midiMapDescription())) if (line.isNotEmpty()) m.addItem (line, false, false, nullptr);
         m.addSeparator(); m.addItem (1, "Cancella tutte");
-        m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (midiBtn), [this] (int r) { if (r == 1) proc.clearMidiMap(); });
+        // Ableton Push 2 come pannello
+        m.addSeparator(); m.addSectionHeader ("Ableton Push 2");
+        m.addItem (juce::PopupMenu::Item (proc.pushSurface() != nullptr ? proc.pushSurface()->status() : juce::String (proc.pushEnabled() ? "Push 2: in avvio" : "Push 2: spento")).setEnabled (false));
+        m.addItem (2, "Usa il Push 2 come pannello", true, proc.pushEnabled());
+        m.addItem (3, "Mostra il registro delle porte");
+        m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (midiBtn), [this] (int r)
+        {
+            if (r == 1) proc.clearMidiMap();
+            if (r == 2) proc.setPushEnabled (! proc.pushEnabled());
+            if (r == 3) { auto f = Push2Surface::logFile(); if (f.existsAsFile()) f.revealToUser(); else f.getParentDirectory().revealToUser(); }
+        });
     };
     addAndMakeVisible (midiBtn);
     helpBtn.setTooltip (juce::String::fromUTF8 ("Tasti: Spazio tap - . primo battito - Z/X/C crossfader A/metà/B - A/B transizione - F proiettore - S strobo (tieni premuto) - N buio - I inverti - P palette (Shift+P indietro) - 1-9 preset deck A, Shift+1-9 deck B - Ctrl/Cmd+K o / barra comandi - doppio clic su un cursore: valore predefinito"));

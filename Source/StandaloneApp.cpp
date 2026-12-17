@@ -9,6 +9,7 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 #include "Comandi.h"
+#include "Push2Surface.h"
 #include "MBStudioLookAndFeel.h"
 #include <juce_audio_utils/juce_audio_utils.h>
 #include <juce_audio_plugin_client/juce_audio_plugin_client.h>
@@ -71,6 +72,39 @@ public:
         applyCommandLine (commandLine);
     }
 
+    // Prove del pannello Push 2 senza hardware: messaggi finti, immagini del display in PNG, conteggio dei messaggi mandati
+    static void pushShot (MBVisualsProcessor& proc, const juce::File& dir)
+    {
+        dir.createDirectory();
+        auto* s = proc.pushSurface();
+        if (s == nullptr) { dir.getChildFile ("log.txt").replaceWithText ("nessun pannello Push"); return; }
+        juce::StringArray log; int notes = 0, ccs = 0, sysex = 0;
+        s->sendHook = [&] (const juce::MidiMessage& m) { if (m.isSysEx()) ++sysex; else if (m.isController()) ++ccs; else ++notes; };
+        auto save = [&] (const juce::Image& img, const juce::String& n) { juce::PNGImageFormat f; juce::FileOutputStream o (dir.getChildFile (n)); o.setPosition (0); o.truncate(); f.writeImageToStream (img, o); };
+        s->startIntroForTest();
+        for (double t : { 0.5, 1.2, 2.6 }) save (s->renderIntro (t), "intro_" + juce::String (t, 1) + ".png");
+        s->inject (juce::MidiMessage::noteOn (1, 60, (juce::uint8) 100));
+        log.add ("intro chiusa dal pad: " + juce::String (s->introRunning() ? "NO" : "si") + ", preset A dopo il pad: " + juce::String (proc.apvts.getRawParameterValue ("aPreset")->load()));
+        notes = ccs = sysex = 0; s->refreshNow();
+        log.add ("aggiornamento completo: note " + juce::String (notes) + ", CC " + juce::String (ccs));
+        auto cc = [&] (int c, int v) { s->inject (juce::MidiMessage::controllerEvent (1, c, v)); };
+        auto padOn = [&] (int r, int c) { s->inject (juce::MidiMessage::noteOn (1, 36 + (7 - r) * 8 + c, (juce::uint8) 100)); s->inject (juce::MidiMessage::noteOff (1, 36 + (7 - r) * 8 + c)); };
+        padOn (0, 3); log.add ("pad preset 4: deck B preset " + juce::String (proc.apvts.getRawParameterValue ("bPreset")->load()));
+        padOn (4, 7); log.add ("pad palette 8: palette " + juce::String (proc.apvts.getRawParameterValue ("palette")->load()));
+        padOn (5, 0); padOn (5, 1); log.add ("pad rete: nodi " + juce::String ((int) proc.fx.get().size()));
+        padOn (6, 0); padOn (6, 1); log.add ("pad scaletta: scene " + juce::String ((int) proc.scaletta.cues.size()));
+        padOn (7, 3); log.add ("pad buio: " + juce::String (proc.apvts.getRawParameterValue ("black")->load())); padOn (7, 3);
+        cc (71, 5); log.add ("rotativo 1 MIX +5: crossfader " + juce::String (proc.apvts.getRawParameterValue ("xf")->load(), 3));
+        cc (14, 10); log.add ("rotativo Tempo +10: BPM " + juce::String (proc.apvts.getRawParameterValue ("bpm")->load(), 2) + ", clock " + juce::String (proc.apvts.getRawParameterValue ("clockSrc")->load()));
+        cc (1, 127); log.add ("striscia in alto: crossfader " + juce::String (proc.apvts.getRawParameterValue ("xf")->load(), 2));
+        cc (41, 127); log.add ("colonna 1/16t (3a dall'alto): strobo velocita " + juce::String (proc.apvts.getRawParameterValue ("strobeRate")->load()));
+        for (int p = 0; p < 8; ++p) { cc (102 + p, 127); cc (102 + p, 0); save (s->renderPage(), "pagina_" + juce::String (p) + ".png"); }
+        cc (110, 127); log.add ("tasto Device: pagina " + juce::String (s->currentPage()));
+        cc (59, 127); log.add ("User: " + s->status()); cc (59, 127); log.add ("User di nuovo: " + s->status());
+        dir.getChildFile ("log.txt").replaceWithText (log.joinIntoString ("\n"));
+        s->sendHook = nullptr;
+    }
+
     void applyCommandLine (const juce::String& cmd)
     {
         auto args = juce::StringArray::fromTokens (cmd, true);
@@ -93,6 +127,7 @@ public:
             else if (a == "--show-rete") juce::Timer::callAfterDelay (600, [proc] { if (auto* ed = dynamic_cast<MBVisualsEditor*> (proc->getActiveEditor())) ed->showFx(); });
             else if (a == "--show-scaletta") juce::Timer::callAfterDelay (600, [proc] { if (auto* ed = dynamic_cast<MBVisualsEditor*> (proc->getActiveEditor())) ed->showScore(); });
             else if (a == "--show-comandi") juce::Timer::callAfterDelay (600, [proc] { if (auto* ed = dynamic_cast<MBVisualsEditor*> (proc->getActiveEditor())) ed->showCommands(); });
+            else if (a == "--push-shot") juce::Timer::callAfterDelay (3500, [proc, v] { pushShot (*proc, juce::File (v)); });
             else if (a == "--lights") { juce::String err; if (! proc->lights.loadJson (juce::File (v).loadFileAsString(), err)) { DBG ("patch luci: " << err); } }
         }
     }

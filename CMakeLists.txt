@@ -57,6 +57,20 @@ juce_add_plugin(MBStudio91Visuals
     HARDENED_RUNTIME_ENABLED TRUE
     HARDENED_RUNTIME_OPTIONS com.apple.security.device.audio-input)
 
+include(FetchContent)
+# libusb (LGPL 2.1): solo per il display del Push 2, statica dentro il plugin (come Sample Forge e BellafrateArranger)
+set(LIBUSB_BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+set(LIBUSB_INSTALL_TARGETS OFF CACHE BOOL "" FORCE)
+set(LIBUSB_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(LIBUSB_BUILD_TESTING OFF CACHE BOOL "" FORCE)
+set(LIBUSB_ENABLE_UDEV OFF CACHE BOOL "" FORCE)
+FetchContent_Declare(libusb
+    GIT_REPOSITORY https://github.com/libusb/libusb-cmake.git
+    GIT_TAG        v1.0.30-0
+    GIT_SHALLOW    TRUE)
+FetchContent_MakeAvailable(libusb)
+set_target_properties(usb-1.0 PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
 include(MBStudioUI/MBStudioUI.cmake)
 mbstudio_ui_add(MBStudio91Visuals)
 
@@ -79,7 +93,10 @@ target_sources(MBStudio91Visuals PRIVATE
     Source/FxChain.cpp
     Source/Scaletta.cpp
     Source/Comandi.cpp
-    Source/LiveWindows.cpp)
+    Source/LiveWindows.cpp
+    Source/Push2Surface.cpp
+    Source/push2/Push2Display.cpp
+    Source/push2/Push2Protocol.cpp)
 
 if(TARGET MBStudio91Visuals_Standalone)
     target_sources(MBStudio91Visuals_Standalone PRIVATE Source/StandaloneApp.cpp)
@@ -100,6 +117,7 @@ target_link_libraries(MBStudio91Visuals
         juce::juce_audio_utils
         juce::juce_dsp
         juce::juce_opengl
+        usb-1.0
     PUBLIC
         juce::juce_recommended_config_flags
         juce::juce_recommended_lto_flags
