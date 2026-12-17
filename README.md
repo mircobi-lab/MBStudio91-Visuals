@@ -113,6 +113,47 @@ Le stesse funzioni di MBVX nel browser (vedi `web/README.md`), con gli stessi no
 
 Rete e scaletta si salvano nel progetto della DAW insieme al resto.
 
+## Ableton Push 2
+
+Collega il Push 2 via USB e apri Visuals (plugin o app): dopo 2 secondi Visuals trova la porta **User** del Push,
+lo mette in modalità User, fa l'animazione d'avvio sul display e sui pad (premi un pad per continuare) e da lì il
+Push comanda tutto. Il tasto **User** lo restituisce ad Ableton Live; premuto di nuovo lo riprende. Si spegne o si
+riaccende da **MIDI... → Usa il Push 2 come pannello**; nello stesso menu c'è il registro delle porte
+(`~/Library/Logs/MBStudio91/MBStudio91Visuals-Push2.log` sul Mac), utile se il Push non viene riconosciuto.
+Nell'app Standalone le porte del Push vengono tolte dagli ingressi MIDI normali, così i pad non fanno due cose.
+
+| Controllo | Funzione |
+|---|---|
+| Tasti sopra il display | pagine MIX, DECK A, DECK B, COLORE, RETE, SCALETTA, TEMPO, AIUTO |
+| 8 rotativi | i valori della pagina, con nome e valore sul display (Shift o Select: piano). RETE: quantità dei nodi (Shift: parametro). SCALETTA: scena, battute, passaggio |
+| Rotativo Tempo / Swing / Master | BPM (il clock passa a Interno) / crossfader / master |
+| Striscia | crossfader |
+| Pad righe 1-4 | i 32 preset del banco: verde il deck che si vede, blu l'altro. Vanno sul deck nascosto e sfumano; nelle pagine DECK A e DECK B vanno su quel deck; Shift + pad: subito sul deck che si vede |
+| Pad riga 5 | palette 1-8 (Shift: Pantone, Monocolore) |
+| Pad riga 6 | nodi della rete: acceso/spento; il primo vuoto aggiunge un nodo; Delete tenuto + pad: toglie |
+| Pad riga 7 | scene della scaletta: vai; la prima vuota cattura; Delete tenuto + pad: cancella |
+| Pad riga 8 | VAI A, VAI B, STROBO (tenuto), BUIO, INVERTI, SPECCHIO, TAP, PRIMO BATTITO |
+| Tasti sotto il display | BANCO 1-4 dei preset, CATTURA, DA CAPO, RETE OFF, PROIETTORE |
+| Colonna a destra (dall'alto) | strobo 1/beat, 2/beat, 4/beat, 1/battuta; caleidoscopi 1, 2, 4, 8 |
+| Play / Record / Stop | scaletta play-stop / cattura scena / scaletta stop (Shift: buio) |
+| Tap Tempo / Metronome / Automate | tap / primo battito / BPM dall'audio |
+| Double Loop / Quantize | BPM ×2 / ÷2 |
+| Mute / Solo / Repeat | buio / strobo tenuto / strobo fisso |
+| Convert / Accent / Scale | specchio / inverti / palette successiva (Shift: precedente) |
+| Duplicate / New / Undo | copia il deck che si vede sull'altro / preset a caso sul deck nascosto / torna all'altro deck |
+| Fixed Length / Setup | transizione taglio o 1 s / qualità |
+| Page < > / Octave su-giù | preset precedente o successivo sul deck che si vede / banco preset |
+| Frecce sinistra-destra / su-giù | pagina / scena della scaletta (Shift: solo selezione) |
+| Add Device / Add Track | aggiunge un nodo alla rete / scena successiva |
+| Mix, Device, Clip, Browse, Master, Note, Session, Layout | pagine MIX, RETE, SCALETTA, deck che si vede, COLORE, TEMPO, AIUTO; Layout scambia DECK A e B |
+| Delete, Shift, Select | tenuti: cancella, modificatori |
+| User | Push ad Ableton Live e ritorno |
+
+Numeri dei controlli da Ableton, [push-interface](https://github.com/Ableton/push-interface) (`doc/Push2-map.json`
+e manuale MIDI/Display). Il display usa libusb (LGPL 2.1), collegata in modo statico; se Ableton Live sta usando il
+display, Visuals lo lascia stare e i comandi funzionano lo stesso. All'uscita luci spente, colori di fabbrica e
+modalità Live; il logo Ableton torna solo riaccendendo il Push o aprendo Live.
+
 ## Shader personalizzati
 
 *Shader...* su un deck apre l'editor: si scrive solo `mainImage(out vec4 o, in vec2 f)` (GLSL 1.50);
