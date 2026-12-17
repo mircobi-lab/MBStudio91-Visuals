@@ -4,7 +4,7 @@ using namespace mbv;
 
 static constexpr int TW = 192, TH = 108;
 
-Renderer::Renderer (juce::AudioProcessorValueTreeState& s, VisualEngine& e, LightsEngine& l) : apvts (s), engine (e), lights (l)
+Renderer::Renderer (juce::AudioProcessorValueTreeState& s, VisualEngine& e, LightsEngine& l, mbv::FxChain& f) : apvts (s), engine (e), lights (l), fxChain (f)
 {
     ctx.setRenderer (this);
     ctx.setPreferredVersion (juce::OpenGLVersion (3, 2));
@@ -141,6 +141,7 @@ void Renderer::openGLContextClosing()
     for (auto& kv : postCache) glDeleteProgram (kv.second.prog);
     postCache.clear();
     freeFbo (mixFb[0]); freeFbo (mixFb[1]); freeFbo (pixFb); freeFbo (thumbFbo);
+    fxFree();
     for (auto& fb : lightChain) freeFbo (fb);
     lightChain.clear(); lightChainW = lightChainH = 0;
     if (lightSync) { glDeleteSync (lightSync); lightSync = nullptr; }
@@ -354,6 +355,9 @@ void Renderer::renderOpenGL()
     const int cw = attached ? juce::roundToInt (attached->getWidth() * scale) : resW, chh = attached ? juce::roundToInt (attached->getHeight() * scale) : resH;
     GLuint outFb = screenFb; int ow = cw, oh = chh;
     if (px > 1) { outFb = pixFb.fb; ow = pixW; oh = pixH; }
+    const GLuint finalFb = outFb;                            // dove deve arrivare l'immagine dopo la rete effetti
+    const bool fxOn = fxBegin (ow, oh);
+    if (fxOn) outFb = fxFb[0].fb;
 
     glActiveTexture (GL_TEXTURE1); glBindTexture (GL_TEXTURE_2D, decks[1].fb.tex);
     bool drawn = false;
@@ -381,6 +385,7 @@ void Renderer::renderOpenGL()
         setPostUniforms (*p2, fr, ow, oh); glDrawArrays (GL_TRIANGLES, 0, 3);
         drawn = true;
     }
+    if (drawn && fxOn) fxRun (fr, finalFb, ow, oh);
     if (! drawn) { glBindFramebuffer (GL_FRAMEBUFFER, screenFb); glViewport (0, 0, cw, chh); glClearColor (0, 0, 0, 1); glClear (GL_COLOR_BUFFER_BIT); }
     else if (px > 1)
     {
@@ -451,4 +456,100 @@ void Renderer::pollLights (const VisualEngine::Frame& fr)
         glUnmapBuffer (GL_PIXEL_PACK_BUFFER);
     }
     glBindBuffer (GL_PIXEL_PACK_BUFFER, 0);
+}
+
+//==============================================================================
+/* Rete effetti (come in MBVX web): il mix viene disegnato in fxFb[0], poi ogni nodo acceso lo elabora in
+   un passaggio a schermo intero; i nodi "con memoria" (Eco) hanno due buffer propri. Alla fine un blit
+   porta il risultato all'uscita (schermo o buffer a pixel grossi). Rete vuota o esclusa: nessun costo. */
+static juce::String fxSource (const char* body)
+{
+    return juce::String ("#version 150\n"
+        "uniform sampler2D uIn,uPrev;uniform vec2 uRes;uniform float uAmt,uP,uT,uBeat;out vec4 o;\n"
+        "vec3 tx(vec2 q){return texture(uIn,q).rgb;}\n"
+        "float lum(vec2 q){return dot(tx(q),vec3(.299,.587,.114));}\n"
+        "float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\n"
+        "void main(){vec2 uv=gl_FragCoord.xy/uRes;vec2 px=1./uRes;vec4 c=texture(uIn,uv);float P=uP;vec3 r=c.rgb;\n")
+        + body + "\no=vec4(mix(c.rgb,r,uAmt),1.);}\n";
+}
+
+bool Renderer::fxBegin (int w, int h)
+{
+    if (fxChain.bypass.load()) return false;
+    const int v = fxChain.version();
+    fxNodes = fxChain.get();
+    bool any = false;
+    for (auto& n : fxNodes) if (n.on && n.amt > .001f && ! fxFailed.count (n.type)) { any = true; break; }
+    if (! any) return false;
+    if (w != fxW || h != fxH || fxFb[0].fb == 0)
+    {
+        freeFbo (fxFb[0]); freeFbo (fxFb[1]);
+        for (auto& pr : fxHist) { freeFbo (pr[0]); freeFbo (pr[1]); }
+        fxHist.clear(); fxHistCur.clear(); fxVer = -1; fxW = w; fxH = h;
+        fxFb[0] = makeFbo (w, h); fxFb[1] = makeFbo (w, h);
+    }
+    if (v != fxVer)                                          // ordine o numero cambiati: la memoria dei nodi riparte
+    {
+        for (auto& pr : fxHist) { freeFbo (pr[0]); freeFbo (pr[1]); }
+        fxHist.assign (fxNodes.size(), {}); fxHistCur.assign (fxNodes.size(), 0);
+        fxVer = v;
+    }
+    if (fxHist.size() != fxNodes.size()) { fxHist.resize (fxNodes.size()); fxHistCur.resize (fxNodes.size(), 0); }
+    return true;
+}
+
+void Renderer::fxRun (const VisualEngine::Frame& fr, GLuint outFb, int ow, int oh)
+{
+    const float t = (float) std::fmod (juce::Time::getMillisecondCounterHiRes() * .001, 3600.0);
+    Fbo* src = &fxFb[0];
+    for (size_t i = 0; i < fxNodes.size(); ++i)
+    {
+        const auto& n = fxNodes[i];
+        if (! n.on || n.amt <= .001f) continue;
+        const int ti = fxTypeIndex (n.type); if (ti < 0) continue;
+        const auto& T = fxTypes()[(size_t) ti];
+        auto it = fxProgs.find (n.type);
+        if (it == fxProgs.end())
+        {
+            if (fxFailed.count (n.type)) continue;
+            Program p; juce::String err;
+            if (! buildProgram (p, fxSource (T.body), err)) { fxFailed.insert (n.type); DBG ("nodo " << n.type << ": " << err); continue; }
+            it = fxProgs.emplace (n.type, std::move (p)).first;
+        }
+        Program& P = it->second;
+        Fbo* dst; Fbo* prev = src;
+        if (T.hist)
+        {
+            auto& pr = fxHist[i];
+            if (pr[0].fb == 0) { pr[0] = makeFbo (fxW, fxH); pr[1] = makeFbo (fxW, fxH); }
+            int& c = fxHistCur[i];
+            dst = &pr[(size_t) c]; prev = &pr[(size_t) (1 - c)]; c = 1 - c;
+        }
+        else dst = (src == &fxFb[0]) ? &fxFb[1] : &fxFb[0];
+        float modv = 0;
+        switch (n.mod) { case 1: modv = fr.pulse; break; case 2: modv = fr.bass; break; case 3: modv = fr.mid; break; case 4: modv = fr.high; break; case 5: modv = fr.level; break; default: break; }
+        const float pv = n.mod == 0 ? n.p : juce::jmin (1.f, n.p * (.35f + 1.3f * modv));
+        glBindFramebuffer (GL_FRAMEBUFFER, dst->fb); glViewport (0, 0, fxW, fxH);
+        glUseProgram (P.prog);
+        glActiveTexture (GL_TEXTURE1); glBindTexture (GL_TEXTURE_2D, prev->tex); glUniform1i (P.loc ("uPrev"), 1);
+        glActiveTexture (GL_TEXTURE0); glBindTexture (GL_TEXTURE_2D, src->tex); glUniform1i (P.loc ("uIn"), 0);
+        glUniform2f (P.loc ("uRes"), (float) fxW, (float) fxH);
+        glUniform1f (P.loc ("uAmt"), n.amt); glUniform1f (P.loc ("uP"), pv);
+        glUniform1f (P.loc ("uT"), t); glUniform1f (P.loc ("uBeat"), fr.pulse);
+        glDrawArrays (GL_TRIANGLES, 0, 3);
+        src = dst;
+    }
+    glBindFramebuffer (GL_READ_FRAMEBUFFER, src->fb); glBindFramebuffer (GL_DRAW_FRAMEBUFFER, outFb);
+    glBlitFramebuffer (0, 0, fxW, fxH, 0, 0, ow, oh, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+    glBindFramebuffer (GL_READ_FRAMEBUFFER, 0);
+    glBindFramebuffer (GL_FRAMEBUFFER, outFb); glViewport (0, 0, ow, oh);
+}
+
+void Renderer::fxFree()
+{
+    freeFbo (fxFb[0]); freeFbo (fxFb[1]);
+    for (auto& pr : fxHist) { freeFbo (pr[0]); freeFbo (pr[1]); }
+    fxHist.clear(); fxHistCur.clear(); fxVer = -1; fxW = fxH = 0;
+    for (auto& kv : fxProgs) if (kv.second.prog) glDeleteProgram (kv.second.prog);
+    fxProgs.clear();
 }

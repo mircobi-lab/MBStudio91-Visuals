@@ -1,8 +1,11 @@
 #pragma once
 #include <juce_opengl/juce_opengl.h>
+#include <set>
+#include <array>
 #include "VisualEngine.h"
 #include "ShaderLibrary.h"
 #include "LightsEngine.h"
+#include "FxChain.h"
 
 /*  Rendering OpenGL 3.2 core (GLSL 1.50): due deck su FBO a risoluzione ridotta, mix + palette su un
     buffer "a pixel grossi" (dimensione Pixel), ingrandimento NEAREST a schermo. Tutto gira sul thread GL
@@ -10,7 +13,7 @@
 class Renderer : public juce::OpenGLRenderer
 {
 public:
-    Renderer (juce::AudioProcessorValueTreeState& apvts, VisualEngine& engine, LightsEngine& lights);
+    Renderer (juce::AudioProcessorValueTreeState& apvts, VisualEngine& engine, LightsEngine& lights, mbv::FxChain& fx);
     ~Renderer() override;
 
     void newOpenGLContextCreated() override;
@@ -52,11 +55,19 @@ private:
     void ensureSizes();
     void captureLights (GLuint srcFb, int w, int h);
     void pollLights (const VisualEngine::Frame& fr);
+    // rete effetti: true se in questo fotogramma il mix va in fxFb[0] invece che all'uscita
+    bool fxBegin (int w, int h);
+    void fxRun (const VisualEngine::Frame& fr, GLuint outFb, int ow, int oh);
+    void fxFree();
     float paramF (const juce::String& id) const { if (auto* p = apvts.getRawParameterValue (id)) return p->load(); return 0.f; }
 
     juce::AudioProcessorValueTreeState& apvts;
     VisualEngine& engine;
     LightsEngine& lights;
+    mbv::FxChain& fxChain;
+    std::vector<mbv::FxNode> fxNodes; int fxVer = -1, fxW = 0, fxH = 0;
+    Fbo fxFb[2]; std::vector<std::array<Fbo, 2>> fxHist; std::vector<int> fxHistCur;
+    std::map<juce::String, Program> fxProgs; std::set<juce::String> fxFailed;
     std::vector<Fbo> lightChain; int lightChainW = 0, lightChainH = 0;
     GLuint lightPbo = 0; GLsync lightSync = nullptr;
     juce::OpenGLContext ctx;

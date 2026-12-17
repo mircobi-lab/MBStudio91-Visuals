@@ -99,6 +99,59 @@ body.mbs ::-webkit-scrollbar-thumb{background:#2a2c30;border-radius:4px}
 
 
 
+/* ===== Rete effetti, Scaletta, Barra comandi ===== */
+.side-drawer{transform:translateX(105%)}
+body.lights-open .side-drawer{transform:translateX(105%)}
+body.fx-open #fxDrawer,body.score-open #scoreDrawer{transform:none}
+#fxBtn.on,body.fx-open #fxBtn,body.score-open #scoreBtn{color:var(--amber)}
+.fx-port{font:400 15px/1 var(--f-display,inherit);letter-spacing:.08em;color:var(--print,var(--fg));background:var(--recess,var(--panel-2));border:1px solid #000;border-radius:3px;padding:8px 10px;margin-top:10px}
+.fx-port.out{margin:0 0 12px}
+.fx-chain{position:relative;padding:6px 0 6px 18px}
+.fx-chain::before{content:"";position:absolute;left:7px;top:0;bottom:0;width:2px;background:var(--led-green,#3ee05c);opacity:.55}
+.fx-empty{margin:4px 0}
+.fx-node{position:relative;border:1px solid #000;border-radius:3px;background:var(--panel,#111);box-shadow:0 1px 0 var(--engrave,transparent) inset;padding:7px 9px;margin:8px 0}
+.fx-node::before{content:"";position:absolute;left:-15px;top:14px;width:9px;height:9px;border-radius:50%;background:var(--led-green,#3ee05c);box-shadow:0 0 6px var(--led-green,#3ee05c)}
+.fx-node.off{opacity:.55}.fx-node.off::before{background:var(--led-off,#333);box-shadow:none}
+.fx-node.drag{outline:2px dashed var(--amber)}
+.fx-node .fx-top{display:flex;gap:5px;align-items:center}
+.fx-node .fx-top b{flex:1;font:400 17px/1 var(--f-display,inherit);letter-spacing:.06em}
+.fx-node .fx-top .idx{font:400 15px var(--f-display,inherit);color:var(--print-dim,var(--muted));width:16px}
+.fx-node .grip{cursor:grab;color:var(--print-dim,var(--muted));user-select:none}
+.fx-node button{padding:3px 7px;min-height:0;font-size:13px}
+.fx-ctl{display:grid;grid-template-columns:1fr 1fr 92px;gap:8px;margin-top:6px;align-items:end}
+.fx-ctl label{display:flex;flex-direction:column;gap:3px;font:300 11px var(--f-label,inherit);letter-spacing:.06em;text-transform:uppercase;color:var(--print-dim,var(--muted))}
+.fx-ctl input[type=range]{width:100%}
+.score-meter{height:4px;background:var(--recess,#000);margin:8px 0 0;border-radius:2px;overflow:hidden}
+.score-meter i{display:block;height:100%;background:var(--led-green,#3ee05c);transform-origin:0 50%;transform:scaleX(0)}
+.cue{display:grid;grid-template-columns:20px 96px 1fr;gap:6px;align-items:center;padding:7px 0;border-top:1px solid #000;box-shadow:0 1px 0 var(--engrave,transparent) inset}
+.cue input[type=text]{grid-column:2/4}
+.cue select[data-k=bars]{grid-column:2}
+.cue select[data-k=trans]{grid-column:3}
+.cue.cur{box-shadow:0 1px 0 var(--engrave,transparent) inset,inset 3px 0 0 var(--led-green,#3ee05c)}
+.cue .idx{font:400 16px var(--f-display,inherit);text-align:center}
+.cue input[type=text]{min-width:0}
+.cue select{min-width:0;font-size:12px}
+.cue-btns{grid-column:2/4;display:flex;gap:4px;flex-wrap:wrap}
+.cue-btns button{padding:3px 8px;min-height:0;font-size:13px}
+.cue-info{grid-column:2/4;font:300 11px var(--f-label,inherit);letter-spacing:.05em;color:var(--print-dim,var(--muted))}
+#cmdShade{display:none;position:fixed;inset:0;z-index:118;background:rgba(0,0,0,.45)}
+#cmdBox{display:none;position:fixed;left:50%;top:9vh;transform:translateX(-50%);width:min(660px,94vw);z-index:120;
+  background:linear-gradient(var(--chassis-top,#1a1c20),var(--chassis-bottom,#0e0f12));border:1px solid #000;border-radius:4px;box-shadow:0 1px 0 var(--engrave,transparent) inset,0 24px 70px rgba(0,0,0,.7);padding:12px}
+body.cmd-open #cmdShade,body.cmd-open #cmdBox{display:block}
+#cmdIn{width:100%;box-sizing:border-box;background:var(--recess,#000);border:1px solid #000;border-bottom-color:var(--recess-edge,#333);color:var(--print,var(--fg));border-radius:3px;padding:10px 12px;font:400 15px var(--f-label,inherit);letter-spacing:.03em}
+#cmdIn:focus{outline:1px solid var(--led-green,#3ee05c)}
+#cmdList{list-style:none;margin:8px 0 0;padding:0;max-height:300px;overflow-y:auto}
+#cmdList li{display:flex;justify-content:space-between;gap:10px;padding:6px 10px;border-radius:2px;cursor:pointer;font:300 14px var(--f-label,inherit)}
+#cmdList li i{font-style:normal;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--print-dim,var(--muted))}
+#cmdList li.sel{background:var(--chip,#eee);color:var(--chip-text,#000)}
+#cmdList li.sel i{color:inherit}
+.cmd-out{font:300 13px/1.45 var(--f-label,inherit);color:var(--ok,#3ee05c);margin-top:6px;min-height:1px;white-space:pre-wrap}
+.cmd-out.err{color:var(--led-amber,#ffb020)}
+.cmd-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;font:300 11px var(--f-label,inherit);color:var(--print-dim,var(--muted))}
+.cmd-remote{display:flex;gap:8px;align-items:center}
+#remoteState.ok{color:var(--led-green,#3ee05c)}
+#remoteBtn{padding:4px 9px;min-height:0;font-size:13px}
+
 /* ===== iPhone ===== */
 body{overflow-x:hidden;padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 body::after{display:none}
@@ -108,7 +161,8 @@ body::after{display:none}
 .top .brand .mbs-logo{height:18px}
 .top .brand .mbs-badge{font-size:16px;padding:3px 6px 1px}
 .top .spacer{display:none}
-#linkBtn,#midiBtn,#learnBtn,#outBtn,#lightsBtn,#lightsDrawer,#lightsOverlay,#qualSel,#resSel,#half,#dbl,#nudgeL,#nudgeR,.top label.ctl{display:none!important}
+#linkBtn,#midiBtn,#learnBtn,#outBtn,#lightsBtn,#lightsDrawer,#lightsOverlay,#qualSel,#resSel,#half,#dbl,#nudgeL,#nudgeR,.top label.ctl,.cmd-remote{display:none!important}
+#cmdBox{top:max(12px,env(safe-area-inset-top,0px))}
 .top button,.top select{min-height:38px;padding:6px 12px;font-size:13px}
 .live-btn{position:relative;padding-left:24px!important}
 .live-btn::before{content:'';position:absolute;left:9px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:var(--led-red);box-shadow:0 0 6px var(--led-red)}
@@ -660,6 +714,9 @@ body.mbs .midi-menu .mm-del{padding:0 10px}
     <button id="outBtn" title="Apre la finestra d'uscita da trascinare sul proiettore">Uscita</button>
     <button id="lightsBtn" title="Uscita luci: LED wall, barre, fari e strobo (Art-Net, sACN, DMX USB, QLC+)">Luci</button>
     <button id="labBtn" title="Lab preset: crea un preset nuovo da una foto, un video o una descrizione">Lab</button>
+    <button id="fxBtn" title="Rete effetti: nodi in catena dopo il mix (eco, bagliore, glitch…)">Rete</button>
+    <button id="scoreBtn" title="Scaletta: scene che cambiano da sole a tempo di battuta">Scaletta</button>
+    <button id="cmdBtn" title="Barra comandi: scrivi cosa fare (Ctrl/⌘ K oppure /)">Comandi</button>
     <button id="fsBtn" class="live-btn">Live</button>
     <button id="saveBtn" title="Salva il set (shader, palette e impostazioni)">Salva</button>
     <button id="loadBtn" title="Carica un set salvato">Carica</button>
@@ -820,6 +877,33 @@ body.mbs .midi-menu .mm-del{padding:0 10px}
   <h4>I miei preset</h4>
   <div id="labList"></div>
 </aside>
+<aside class="lights-drawer side-drawer" id="fxDrawer" aria-label="Rete effetti">
+  <div class="lt-head"><b>Rete effetti</b><button id="fxClose" title="Chiudi">✕</button></div>
+  <div class="lt-hint">L'uscita del mix passa per i nodi dall'alto in basso, poi va al proiettore e alle luci. Trascina un nodo (o usa ▲ ▼) per cambiare l'ordine: <b>Eco</b> prima di <b>Glitch</b> non è come Glitch prima di Eco. <b>Modula</b> fa muovere il parametro col battito o con una banda audio.</div>
+  <div class="fx-port">MIX · deck A + B, palette, logo</div>
+  <div id="fxList" class="fx-chain"></div>
+  <div class="fx-port out">USCITA · proiettore e luci</div>
+  <div class="lt-row"><select id="fxType" aria-label="Tipo di nodo"></select><button id="fxAdd">+ Aggiungi nodo</button></div>
+  <div class="lt-row"><button id="fxBypass" title="Salta tutta la rete senza perdere i nodi">Escludi rete</button><button id="fxClear">Svuota</button></div>
+  <div class="lt-hint">Ogni nodo acceso è un passaggio in più a piena risoluzione d'uscita. Sul Mac mini tieni la rete corta (2-3 nodi) o l'uscita a 720p. La rete si salva nel set e può cambiare a ogni scena della scaletta.</div>
+</aside>
+<aside class="lights-drawer side-drawer" id="scoreDrawer" aria-label="Scaletta">
+  <div class="lt-head"><b>Scaletta</b><button id="scoreClose" title="Chiudi">✕</button></div>
+  <div class="lt-hint">Imposta un deck come ti piace (preset, parametri, palette, effetti, rete) e premi <b>Cattura scena</b>. In riproduzione ogni scena dura le battute scelte; la successiva si prepara sul deck nascosto un battito prima e il crossfader ci passa sopra sulla battuta.</div>
+  <div class="lt-row"><button id="scorePlay">▶ Play</button><button id="scoreNext" title="Passa subito alla scena dopo">Avanti</button><button id="scoreCap">Cattura scena</button><label class="chk"><input type="checkbox" id="scoreLoop" checked> Da capo</label></div>
+  <div class="score-meter"><i id="scoreBar"></i></div>
+  <div class="lt-status" id="scoreStatus"></div>
+  <div id="scoreList"></div>
+  <div class="lt-hint">Il tempo arriva dal clock di MBVX: BPM automatico, tap o Ableton Link. Se usi Link, la scaletta segue le battute di djay Pro o di Live.</div>
+</aside>
+<div id="cmdShade"></div>
+<div id="cmdBox" role="dialog" aria-label="Barra comandi">
+  <input id="cmdIn" type="text" spellcheck="false" autocomplete="off" placeholder="Scrivi un comando: tunnel, palette ambra, strobo sul 4, fx eco 60%…">
+  <ul id="cmdList"></ul>
+  <div id="cmdOut" class="cmd-out"></div>
+  <div class="cmd-foot"><span>Invio esegue · Tab completa · ↑ ↓ scelgono · più comandi separati da virgola · <b>aiuto</b> per l'elenco</span>
+    <span class="cmd-remote"><span id="remoteState">Controllo da Claude spento</span><button id="remoteBtn" title="Fa entrare i comandi di Claude (Desktop o Code) tramite bridge.js e MCP">Collega Claude</button></span></div>
+</div>
 <aside class="lights-drawer" id="lightsDrawer" aria-label="Uscita luci">
   <div class="lt-head"><b>Uscita luci</b><button id="ltClose" title="Chiudi">✕</button></div>
   <div class="lt-hint">L'immagine d'uscita (palette, logo ed effetti compresi) viene divisa in zone: ogni apparecchio prende i colori della sua zona. Invia ad Art-Net / sACN tramite <b>bridge.js</b>, a un'interfaccia <b>DMX USB</b> collegata a questo computer, e comanda <b>QLC+</b>.</div>
@@ -2602,7 +2686,8 @@ function labDelete(i) {
 }
 function labInit() {
   $('#labBtn').onclick = () => { document.body.classList.toggle('lab-open'); document.body.classList.remove('lights-open'); labRenderList(); };
-  $('#lightsBtn').addEventListener('click', () => document.body.classList.remove('lab-open'));
+  $('#lightsBtn').addEventListener('click', () => document.body.classList.remove('lab-open', 'fx-open', 'score-open'));
+  $('#labBtn').addEventListener('click', () => document.body.classList.remove('fx-open', 'score-open'));
   $('#labClose').onclick = () => document.body.classList.remove('lab-open');
   $('#labPick').onclick = () => $('#labFile').click();
   $('#labFile').addEventListener('change', e => { labLoadFile(e.target.files[0]); e.target.value = ''; });
@@ -2624,7 +2709,7 @@ function labInit() {
     else if (b.dataset.a === 'x') labExport(p.name, p.code);
     else if (b.dataset.a === 'd') labDelete(i);
   });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') document.body.classList.remove('lab-open'); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.body.classList.contains('cmd-open')) document.body.classList.remove('lab-open', 'fx-open', 'score-open'); });
 }
 
 
@@ -3735,17 +3820,18 @@ function render(dt) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, dst.fb); gl.viewport(0, 0, RES.w, RES.h);
     postUniforms(P.progs[0], pulse, vb);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fxTarget()); gl.viewport(0, 0, canvas.width, canvas.height);
     gl.bindTexture(gl.TEXTURE_2D, dst.tex);
     postUniforms(P.progs[1], pulse, vb);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     cur = 1 - cur;
   } else {                                                // caso normale: un solo passaggio, direttamente a schermo
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, decks[0].fb.tex);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fxTarget()); gl.viewport(0, 0, canvas.width, canvas.height);
     postUniforms(P.progs[0], pulse, vb);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
+  fxRun(shared);                                          // rete effetti (se accesa), poi a schermo
 
   for (const d of decks) if (d.thumbNow) drawThumb(d);
   lightsCapture(performance.now());
@@ -3819,6 +3905,7 @@ function frame(now) {
     const realDt = Math.min(1, (now - lastT) / 1000), dt = Math.min(0.1, realDt); lastT = now;
     safe(() => audio.update(now / 1000));
     safe(() => clock.update(realDt));
+    safe(() => scoreTick());
     safe(() => lightsPoll());
     const sh = safe(() => render(dt));
     if (sh) safe(() => updateUi(sh));
@@ -4707,7 +4794,8 @@ function snapshot() {
     lights: lights.cfg,
     clock: { offsetMs: clock.offsetMs, foldLo: clock.foldLo },
     xfTime, qual: quality.mode,
-    res: $('#resSel').value, midi: midiMap
+    res: $('#resSel').value, midi: midiMap,
+    fx: fxSnapshot(), score: { cues: score.cues, loop: score.loop }
   };
 }
 const REWRITTEN = ['Onda Circolare', 'Oscillo Spettro', 'Cubo Spettrale', 'Onda Circolare 2', 'Oscillo Fosforo', 'Cubo Onda 3D', 'Cristallo Neon', 'Zoom Infinito', 'Multi-Zoom', 'Frattale Mandelbrot'];
@@ -4742,6 +4830,8 @@ function applySet(s) {
   if (s.qual && $(`#qualSel option[value="${s.qual}"]`)) setQualityMode(s.qual);
   if (s.clock) { setRange('offset', s.clock.offsetMs); if (s.clock.foldLo) clock.foldLo = s.clock.foldLo; }
   if (s.res && $(`#resSel option[value="${s.res}"]`)) { $('#resSel').value = s.res; const [w, h] = s.res.split('x').map(Number); setResolution(w, h); }
+  if (s.fx) fxApply(s.fx);
+  if (s.score) scoreApply(s.score);
   if (s.midi) { midiMap = s.midi; LS.set('midi', midiMap); midiActive = ''; LS.set('midiActive', ''); midiTipsRefresh(); }
   syncUi();
 }
@@ -4751,6 +4841,685 @@ function saveSet() {
   const d = new Date(); a.download = `mbvx-set-${d.toISOString().slice(0, 16).replace(/[:T]/g, '-')}.json`;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   toast('Set salvato (palette Pantone inclusa).');
+}
+
+
+/* =====================================================================================================
+   Rete effetti, Scaletta, Barra comandi e controllo remoto (dicembre 2026).
+   Idee prese da altri ambienti e rifatte qui: la catena di nodi da TouchDesigner, la scaletta a battute
+   da ossia score, il controllo da agenti AI via MCP da Penumbra. Tutto passa da una sola funzione,
+   mbvxCall(), così tastiera, barra comandi, scaletta e Claude fanno le stesse cose nello stesso modo.
+   ===================================================================================================== */
+
+/* ---------- Rete effetti ----------
+   Dopo il mix (palette, logo e strobo compresi) l'immagine passa per una catena di nodi, nell'ordine
+   in cui li metti. Ogni nodo ha Quantità (quanto si mescola), un parametro e una modulazione facoltativa
+   da battito o bande audio. Con la rete vuota o tutta spenta non costa nulla: l'uscita va a schermo
+   direttamente come prima. Ogni nodo acceso è un passaggio a piena risoluzione d'uscita. */
+const FX_TYPES = {
+  eco:      { name: 'Eco', p: 'Zoom', hist: true, hint: 'Il fotogramma precedente resta e si allontana: scie, tunnel di copie',
+              body: `vec2 q=(uv-.5)*(1.-P*.06);float a=(P-.5)*.03;q=mat2(cos(a),-sin(a),sin(a),cos(a))*q+.5;r=max(c.rgb,texture(uPrev,q).rgb*.94);` },
+  sfocatura:{ name: 'Sfocatura', p: 'Raggio', hint: 'Ammorbidisce l\'immagine',
+              body: `vec3 s=c.rgb;float R=1.+P*10.;for(int i=0;i<12;i++){float a=float(i)*.5236;vec2 d=vec2(cos(a),sin(a))*R*px;s+=tx(uv+d)+tx(uv+d*.5);}r=s/25.;` },
+  bagliore: { name: 'Bagliore', p: 'Ampiezza', hint: 'Le parti luminose si allargano in un alone',
+              body: `vec3 s=vec3(0);float R=3.+P*14.;for(int i=0;i<12;i++){float a=float(i)*.5236;s+=max(tx(uv+vec2(cos(a),sin(a))*R*px)-.45,0.);}r=c.rgb+s*(.35+P*.5);` },
+  rgb:      { name: 'Separa RGB', p: 'Distanza', hint: 'Rosso e blu si spostano dal centro (aberrazione)',
+              body: `vec2 d=(uv-.5)*(.004+P*.03+uBeat*.01);r=vec3(tx(uv+d).r,c.g,tx(uv-d).b);` },
+  glitch:   { name: 'Glitch', p: 'Frequenza', hint: 'Righe che saltano di lato, di più sul battito',
+              body: `float row=floor(uv.y*(12.+P*30.));float k=floor(uT*8.);float h=hash(vec2(row,k));float s=step(1.-(.12+P*.5+uBeat*.25),h)*(hash(vec2(k,row+7.))-.5)*.25;vec2 q=vec2(fract(uv.x+s),uv.y);r=s!=0.?vec3(tx(q+vec2(.008,0)).r,tx(q).g,tx(q-vec2(.008,0)).b):c.rgb;` },
+  onda:     { name: 'Onda', p: 'Ampiezza', hint: 'L\'immagine ondeggia come sotto l\'acqua',
+              body: `vec2 q=uv+vec2(sin(uv.y*18.+uT*3.),cos(uv.x*14.+uT*2.3))*P*.025;r=tx(q);` },
+  contorni: { name: 'Contorni', p: 'Spessore', hint: 'Restano solo i bordi delle forme',
+              body: `vec2 o2=px*(1.+P*2.);float gx=lum(uv+vec2(o2.x,0))-lum(uv-vec2(o2.x,0));float gy=lum(uv+vec2(0,o2.y))-lum(uv-vec2(0,o2.y));float e=clamp(length(vec2(gx,gy))*(3.+P*8.),0.,1.);r=mix(vec3(e),c.rgb*e*2.,.6);` },
+  poster:   { name: 'Poster', p: 'Livelli', hint: 'Pochi livelli di colore, effetto stampa',
+              body: `float n=floor(mix(12.,2.,P));r=floor(c.rgb*n+.5)/n;` },
+  crt:      { name: 'Schermo CRT', p: 'Righe', hint: 'Righe orizzontali e bordi scuri come un vecchio monitor',
+              body: `float s=.5+.5*sin(gl_FragCoord.y*3.14159*(.5+P*.5));vec2 v=uv-.5;float vg=1.-dot(v,v)*1.8;r=c.rgb*mix(1.,s,.55)*vg*1.2;` },
+  pixel:    { name: 'Pixel', p: 'Grandezza', hint: 'Quadretti grandi, a mosaico',
+              body: `float b=floor(mix(3.,48.,P));vec2 cell=b*px;r=tx((floor(uv/cell)+.5)*cell);` },
+  quattro:  { name: 'Quattro specchi', p: 'Zoom', hint: 'Quattro copie a specchio',
+              body: `vec2 q=uv*2.;q=mix(fract(q),1.-fract(q),mod(floor(q),2.));q=(q-.5)*(1.-P*.5)+.5;r=tx(q);` },
+  gira:     { name: 'Gira', p: 'Velocità', hint: 'Tutta l\'uscita ruota (sotto metà al contrario)',
+              body: `float a=uT*(P-.5)*2.;vec2 v=(uv-.5)*vec2(uRes.x/uRes.y,1.);v=mat2(cos(a),-sin(a),sin(a),cos(a))*v;v/=vec2(uRes.x/uRes.y,1.);vec2 q=v+.5;r=tx(1.-abs(1.-mod(q,2.)));` }
+};
+const FX_MODS = { none: 'fisso', beat: 'battito', bass: 'bassi', mid: 'medi', high: 'alti', level: 'livello' };
+const FX_UNIFORMS = ['uIn', 'uPrev', 'uRes', 'uAmt', 'uP', 'uT', 'uBeat'];
+const fx = { nodes: [], fbs: [null, null], w: 0, h: 0, progs: {}, engaged: false, bypass: false };
+function fxSource(body) {
+  return `#version 300 es
+precision highp float;
+uniform sampler2D uIn,uPrev;uniform vec2 uRes;uniform float uAmt,uP,uT,uBeat;out vec4 o;
+vec3 tx(vec2 q){return texture(uIn,q).rgb;}
+float lum(vec2 q){return dot(tx(q),vec3(.299,.587,.114));}
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+void main(){vec2 uv=gl_FragCoord.xy/uRes;vec2 px=1./uRes;vec4 c=texture(uIn,uv);float P=uP;vec3 r=c.rgb;
+${body}
+o=vec4(mix(c.rgb,r,uAmt),1.);}`;
+}
+// Programma di un tipo di nodo: compilato in background la prima volta che serve
+function fxProg(type) {
+  let e = fx.progs[type];
+  if (!e) { e = fx.progs[type] = { job: startProgram(fxSource(FX_TYPES[type].body)), prog: null, u: null }; }
+  if (e.job && programDone(e.job)) {
+    const r = finishProgram(e.job, FX_UNIFORMS); e.job = null;
+    if (r.error) { e.failed = true; reportError(new Error('nodo ' + FX_TYPES[type].name + ': ' + r.error.split('\n')[0])); }
+    else { e.prog = r.prog; e.u = r.u; }
+  }
+  return e.prog ? e : null;
+}
+let fxSeq = 0;
+function fxNode(type, o = {}) {
+  const num = (v, d) => Number.isFinite(+v) ? Math.min(1, Math.max(0, +v)) : d;
+  return { id: 'n' + (++fxSeq), type, on: o.on !== false, amt: num(o.amt, 1), p: num(o.p, .5), mod: FX_MODS[o.mod] ? o.mod : 'none', h: null, c: 0 };
+}
+function fxActive() { return !fx.bypass && fx.nodes.some(n => n.on && n.amt > 0.001); }
+function fxFreeNode(n) { if (n.h) { n.h.forEach(freeFbo); n.h = null; } }
+function fxEnsure() {
+  const W = canvas.width, H = canvas.height;
+  if (fx.w === W && fx.h === H && fx.fbs[0]) return;
+  fx.fbs.forEach(freeFbo); fx.nodes.forEach(fxFreeNode);
+  fx.fbs = [makeFbo(W, H), makeFbo(W, H)]; fx.w = W; fx.h = H;
+}
+// Dove deve disegnare il mix: a schermo (rete spenta) o nel primo buffer della rete
+function fxTarget() {
+  fx.engaged = fxActive();
+  if (!fx.engaged) return null;
+  fxEnsure(); return fx.fbs[0].fb;
+}
+function fxModValue(n, sh) {
+  const B = audio.bands;
+  return { beat: sh.pulse, bass: B.bass, mid: B.mid, high: B.high, level: B.level }[n.mod] || 0;
+}
+function fxRun(sh) {
+  if (!fx.engaged) return;
+  const W = fx.w, H = fx.h, t = performance.now() / 1000;
+  let src = fx.fbs[0];
+  for (const n of fx.nodes) {
+    if (!n.on || n.amt <= 0.001) continue;
+    const T = FX_TYPES[n.type], P = fxProg(n.type); if (!P) continue;
+    let dst, prev = src;
+    if (T.hist) {
+      if (!n.h) n.h = [makeFbo(W, H), makeFbo(W, H)];
+      dst = n.h[n.c]; prev = n.h[1 - n.c]; n.c ^= 1;
+    } else dst = src === fx.fbs[0] ? fx.fbs[1] : fx.fbs[0];
+    const pv = n.mod === 'none' ? n.p : Math.min(1, n.p * (0.35 + 1.3 * fxModValue(n, sh)));
+    gl.bindFramebuffer(gl.FRAMEBUFFER, dst.fb); gl.viewport(0, 0, W, H);
+    gl.useProgram(P.prog);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, prev.tex); gl.uniform1i(P.u.uPrev, 1);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, src.tex); gl.uniform1i(P.u.uIn, 0);
+    gl.uniform2f(P.u.uRes, W, H); gl.uniform1f(P.u.uAmt, n.amt); gl.uniform1f(P.u.uP, pv);
+    gl.uniform1f(P.u.uT, t % 3600); gl.uniform1f(P.u.uBeat, sh.pulse);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    src = dst;
+  }
+  gl.bindFramebuffer(gl.READ_FRAMEBUFFER, src.fb); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
+  gl.blitFramebuffer(0, 0, W, H, 0, 0, canvas.width, canvas.height, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+  gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
+  gl.viewport(0, 0, canvas.width, canvas.height);
+}
+function fxSnapshot() { return { bypass: fx.bypass, nodes: fx.nodes.map(n => ({ type: n.type, on: n.on, amt: n.amt, p: n.p, mod: n.mod })) }; }
+function fxApply(s, quiet) {
+  if (!s) return;
+  const list = Array.isArray(s) ? s : s.nodes;
+  if (!Array.isArray(list)) return;
+  fx.nodes.forEach(fxFreeNode);
+  fx.nodes = list.filter(o => o && FX_TYPES[o.type]).slice(0, 12).map(o => fxNode(o.type, o));
+  if (!Array.isArray(s) && s.bypass != null) fx.bypass = !!s.bypass;
+  fxRender(); if (!quiet) fxSave();
+}
+let fxSaveT = 0;
+function fxSave() { clearTimeout(fxSaveT); fxSaveT = setTimeout(() => LS.set('fx', fxSnapshot()), 300); }
+function fxAdd(type, o) {
+  if (!FX_TYPES[type]) return null;
+  if (fx.nodes.length >= 12) { toast('La rete arriva a 12 nodi.'); return null; }
+  const n = fxNode(type, o); fx.nodes.push(n); fxProg(type); fxRender(); fxSave(); return n;
+}
+function fxRemove(i) { const n = fx.nodes[i]; if (!n) return; fxFreeNode(n); fx.nodes.splice(i, 1); fxRender(); fxSave(); }
+function fxMove(from, to) {
+  if (from === to || from < 0 || to < 0 || from >= fx.nodes.length || to >= fx.nodes.length) return;
+  const [n] = fx.nodes.splice(from, 1); fx.nodes.splice(to, 0, n); fxRender(); fxSave();
+}
+function fxRender() {
+  const box = $('#fxList'); if (!box) return;
+  $('#fxBtn').classList.toggle('on', fxActive());
+  $('#fxBypass').classList.toggle('on', fx.bypass);
+  $('#fxBypass').textContent = fx.bypass ? 'Rete esclusa' : 'Escludi rete';
+  if (!fx.nodes.length) { box.innerHTML = '<div class="lt-hint fx-empty">Nessun nodo: l\'uscita del mix va dritta al proiettore. Aggiungi un nodo qui sotto.</div>'; return; }
+  box.innerHTML = fx.nodes.map((n, i) => {
+    const T = FX_TYPES[n.type];
+    const mods = Object.entries(FX_MODS).map(([k, v]) => `<option value="${k}"${k === n.mod ? ' selected' : ''}>${v}</option>`).join('');
+    return `<div class="fx-node${n.on ? '' : ' off'}" draggable="true" data-i="${i}">
+      <div class="fx-top"><span class="grip" title="Trascina per spostare">⠿</span><span class="idx">${i + 1}</span><b title="${T.hint}">${T.name}</b>
+        <button data-act="on" class="led${n.on ? ' on' : ''}" title="Acceso / spento">${n.on ? 'ON' : 'OFF'}</button>
+        <button data-act="up" title="Più in alto nella catena">▲</button><button data-act="down" title="Più in basso nella catena">▼</button>
+        <button data-act="del" title="Togli il nodo">✕</button></div>
+      <div class="fx-ctl"><label>Quantità<input type="range" min="0" max="1" step="0.01" value="${n.amt}" data-k="amt"></label>
+        <label>${T.p}<input type="range" min="0" max="1" step="0.01" value="${n.p}" data-k="p"></label>
+        <label>Modula<select data-k="mod">${mods}</select></label></div></div>`;
+  }).join('');
+}
+function fxBindUi() {
+  const sel = $('#fxType');
+  sel.innerHTML = Object.entries(FX_TYPES).map(([k, T]) => `<option value="${k}" title="${T.hint}">${T.name}</option>`).join('');
+  $('#fxAdd').onclick = () => { const n = fxAdd(sel.value); if (n) toast('Nodo ' + FX_TYPES[n.type].name + ' aggiunto'); };
+  $('#fxClear').onclick = () => { fx.nodes.forEach(fxFreeNode); fx.nodes = []; fxRender(); fxSave(); };
+  $('#fxBypass').onclick = () => { fx.bypass = !fx.bypass; fxRender(); fxSave(); };
+  $('#fxBtn').onclick = () => { document.body.classList.toggle('fx-open'); document.body.classList.remove('lab-open', 'lights-open', 'score-open'); };
+  $('#fxClose').onclick = () => document.body.classList.remove('fx-open');
+  const list = $('#fxList');
+  list.addEventListener('click', e => {
+    const b = e.target.closest('button[data-act]'), card = e.target.closest('.fx-node'); if (!b || !card) return;
+    const i = +card.dataset.i, n = fx.nodes[i]; if (!n) return;
+    if (b.dataset.act === 'on') { n.on = !n.on; fxRender(); fxSave(); }
+    else if (b.dataset.act === 'up') fxMove(i, i - 1);
+    else if (b.dataset.act === 'down') fxMove(i, i + 1);
+    else if (b.dataset.act === 'del') fxRemove(i);
+  });
+  const edit = e => {
+    const el = e.target, k = el.dataset.k, card = el.closest('.fx-node'); if (!k || !card) return;
+    const n = fx.nodes[+card.dataset.i]; if (!n) return;
+    n[k] = k === 'mod' ? el.value : parseFloat(el.value);
+    if (k === 'amt') $('#fxBtn').classList.toggle('on', fxActive());
+    fxSave();
+  };
+  list.addEventListener('input', edit); list.addEventListener('change', edit);
+  let dragFrom = -1;
+  list.addEventListener('dragstart', e => {
+    const card = e.target.closest('.fx-node');
+    if (!card || e.target.closest('input,select,button')) { e.preventDefault(); return; }
+    dragFrom = +card.dataset.i; card.classList.add('drag'); e.dataTransfer.effectAllowed = 'move';
+  });
+  list.addEventListener('dragover', e => { if (dragFrom >= 0) e.preventDefault(); });
+  list.addEventListener('drop', e => {
+    e.preventDefault(); const card = e.target.closest('.fx-node');
+    if (dragFrom >= 0 && card) fxMove(dragFrom, +card.dataset.i);
+    dragFrom = -1;
+  });
+  list.addEventListener('dragend', () => { dragFrom = -1; $$('.fx-node.drag').forEach(c => c.classList.remove('drag')); });
+  fxApply(LS.get('fx', null), true);
+  fxRender();
+}
+
+/* ---------- Scaletta (Score) ----------
+   Una lista di scene. Ogni scena è un preset con i suoi parametri, la palette, gli effetti del mix e
+   (se c'era) la rete, più una durata in battute e il tipo di passaggio. In riproduzione la scena
+   successiva viene caricata sul deck che non si vede un battito prima della fine, poi il crossfader
+   ci passa sopra esattamente sulla battuta: il nuovo shader ha avuto il tempo di compilarsi. */
+const SCORE_BARS = [1, 2, 4, 8, 16, 32, 64];
+const SCORE_TRANS = { cut: 'Taglio', b1: 'Sfuma 1 battito', b4: 'Sfuma 1 battuta', b8: 'Sfuma 2 battute', b16: 'Sfuma 4 battute' };
+const score = { cues: [], play: false, loop: true, idx: -1, endBar: 0, prepared: -1, prepDeck: -1 };
+// durante una sfumatura conta il deck verso cui si sta andando: è quello che resterà a schermo
+function scoreVisibleDeck() { return xfAnim.active ? (xfAnim.to < 0.5 ? 0 : 1) : (mix.xf < 0.5 ? 0 : 1); }
+function scoreCapture(name) {
+  const d = decks[scoreVisibleDeck()];
+  return {
+    name: name || d.preset, preset: d.preset, code: d.code !== PRESETS[d.preset] ? d.code : null,
+    p1: d.p1, p2: d.p2, speed: d.speed, react: d.react,
+    palette: mix.palette, hue: mix.hue, kaleido: mix.kaleido, kalGrid: mix.kalGrid, feedback: mix.feedback, zoom: mix.zoom,
+    mirror: mix.mirror, invert: mix.invert, fx: fx.nodes.length ? fxSnapshot().nodes : null,
+    bars: 8, trans: 'b4'
+  };
+}
+function scoreClean(c) {
+  if (!c || typeof c !== 'object') return null;
+  const n = (v, lo, hi, d) => Number.isFinite(+v) ? Math.min(hi, Math.max(lo, +v)) : d;
+  return {
+    name: String(c.name || c.preset || 'Scena').slice(0, 40), preset: PRESETS[c.preset] || c.code ? String(c.preset) : PRESET_NAMES[0],
+    code: typeof c.code === 'string' ? c.code : null,
+    p1: n(c.p1, 0, 1, .5), p2: n(c.p2, 0, 1, .5), speed: n(c.speed, 0, 4, 1), react: n(c.react, 0, 2, 1),
+    palette: n(c.palette, 0, 8, 0) | 0, hue: n(c.hue, 0, 360, 0), kaleido: n(c.kaleido, 0, 12, 0), kalGrid: [1, 2, 4, 8].includes(+c.kalGrid) ? +c.kalGrid : 1,
+    feedback: n(c.feedback, 0, 1, 0), zoom: n(c.zoom, 0, 1, 0), mirror: !!c.mirror, invert: !!c.invert,
+    fx: Array.isArray(c.fx) ? c.fx : null,
+    bars: SCORE_BARS.includes(+c.bars) ? +c.bars : 8, trans: SCORE_TRANS[c.trans] ? c.trans : 'b4'
+  };
+}
+// Carica la scena sul deck indicato (preset e parametri del deck), senza toccare ciò che si vede
+function scorePrepare(i, di) {
+  const c = score.cues[i]; if (!c) return;
+  const d = decks[di];
+  if (c.code) { d.code = c.code; loadPreset(d, c.preset, true); } else loadPreset(d, c.preset);
+  ['p1', 'p2', 'speed', 'react'].forEach(k => setRange(`d${di}-${k}`, c[k]));
+  score.prepared = i; score.prepDeck = di;
+}
+// Passa alla scena: effetti del mix, rete e crossfader verso il deck preparato
+function scoreShow(i) {
+  const c = score.cues[i]; if (!c) return;
+  const di = score.prepared === i && score.prepDeck >= 0 ? score.prepDeck : 1 - scoreVisibleDeck();
+  if (score.prepared !== i) scorePrepare(i, di);
+  setPalette(c.palette); setRange('hue', c.hue); setRange('kaleido', c.kaleido); setRange('feedback', c.feedback); setRange('zoom', c.zoom);
+  if ($(`#kalGrid option[value="${c.kalGrid}"]`)) { $('#kalGrid').value = c.kalGrid; mix.kalGrid = c.kalGrid; }
+  mix.mirror = c.mirror; mix.invert = c.invert; syncUi();
+  if (c.fx) fxApply(c.fx);
+  const beats = { cut: 0, b1: 1, b4: 4, b8: 8, b16: 16 }[c.trans] || 0;
+  stopXf();
+  if (!beats) setXfValue(di);
+  else Object.assign(xfAnim, { active: true, from: mix.xf, to: di, t0: performance.now(), dur: beats * 60000 / Math.max(40, clock.bpm) }), xfMark();
+  score.idx = i; score.prepared = -1; score.prepDeck = -1;
+  score.endBar = Math.floor(clock.vis() / 4 + 1e-6) + c.bars;
+  scoreRender();
+}
+function scoreGo(i) { if (!score.cues.length) return false; i = ((i % score.cues.length) + score.cues.length) % score.cues.length; scoreShow(i); return true; }
+function scoreNextIndex() { const n = score.idx + 1; return n < score.cues.length ? n : (score.loop ? 0 : -1); }
+function scorePlay(on) {
+  score.play = on && score.cues.length > 0;
+  if (score.play && (score.idx < 0 || score.idx >= score.cues.length)) scoreGo(0);
+  else if (score.play) score.endBar = Math.floor(clock.vis() / 4 + 1e-6) + score.cues[score.idx].bars;
+  scoreRender();
+}
+function scoreTick() {
+  if (!score.play || score.idx < 0) return;
+  const vb = clock.vis(), next = scoreNextIndex();
+  if (next < 0) { if (vb / 4 >= score.endBar) { score.play = false; scoreRender(); toast('Scaletta finita'); } return; }
+  if (score.prepared !== next && vb >= score.endBar * 4 - 1) scorePrepare(next, 1 - scoreVisibleDeck());
+  if (vb / 4 >= score.endBar) scoreShow(next);
+  if ((frameN & 15) === 0) scoreProgress();
+}
+function scoreProgress() {
+  const el = $('#scoreStatus'); if (!el) return;
+  const c = score.cues[score.idx];
+  if (!c) { el.textContent = score.cues.length ? 'Pronta: premi Play o Vai su una scena' : 'Scaletta vuota: imposta i deck e premi Cattura scena'; $('#scoreBar').style.transform = 'scaleX(0)'; return; }
+  const left = Math.max(0, score.endBar - clock.vis() / 4), done = Math.min(c.bars, c.bars - left);
+  el.textContent = `Scena ${score.idx + 1}/${score.cues.length} · ${c.name} · battuta ${Math.min(c.bars, Math.floor(done) + 1)} di ${c.bars}` + (score.play ? '' : ' (ferma)');
+  $('#scoreBar').style.transform = `scaleX(${(done / c.bars).toFixed(3)})`;
+}
+let scoreSaveT = 0;
+function scoreSave() { clearTimeout(scoreSaveT); scoreSaveT = setTimeout(() => LS.set('score', { cues: score.cues, loop: score.loop }), 300); }
+function scoreApply(s) {
+  if (!s || !Array.isArray(s.cues)) return;
+  score.cues = s.cues.map(scoreClean).filter(Boolean).slice(0, 99); score.loop = s.loop !== false;
+  score.idx = -1; score.play = false; scoreRender(); scoreSave();
+}
+function scoreRender() {
+  const box = $('#scoreList'); if (!box) return;
+  $('#scorePlay').classList.toggle('on', score.play); $('#scorePlay').textContent = score.play ? '■ Stop' : '▶ Play';
+  $('#scoreBtn').classList.toggle('on', score.play);
+  $('#scoreLoop').checked = score.loop;
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  box.innerHTML = score.cues.map((c, i) => `<div class="cue${i === score.idx ? ' cur' : ''}" data-i="${i}">
+    <span class="idx">${i + 1}</span>
+    <input type="text" value="${esc(c.name)}" data-k="name" spellcheck="false" aria-label="Nome della scena">
+    <select data-k="bars" title="Durata">${SCORE_BARS.map(b => `<option value="${b}"${b === c.bars ? ' selected' : ''}>${b} batt.</option>`).join('')}</select>
+    <select data-k="trans" title="Come si entra in questa scena">${Object.entries(SCORE_TRANS).map(([k, v]) => `<option value="${k}"${k === c.trans ? ' selected' : ''}>${v}</option>`).join('')}</select>
+    <div class="cue-btns"><button data-act="go" title="Vai a questa scena">Vai</button><button data-act="upd" title="Sostituisci con quello che si vede adesso">Aggiorna</button>
+      <button data-act="up" title="Sposta su">▲</button><button data-act="down" title="Sposta giù">▼</button><button data-act="del" title="Togli">✕</button></div>
+    <div class="cue-info">${esc(c.preset)}${c.fx ? ' · rete ' + c.fx.length : ''}</div></div>`).join('');
+  scoreProgress();
+}
+function scoreBindUi() {
+  $('#scoreBtn').onclick = () => { document.body.classList.toggle('score-open'); document.body.classList.remove('lab-open', 'lights-open', 'fx-open'); };
+  $('#scoreClose').onclick = () => document.body.classList.remove('score-open');
+  $('#scoreCap').onclick = () => { if (score.cues.length >= 99) return; score.cues.push(scoreCapture()); scoreRender(); scoreSave(); toast('Scena ' + score.cues.length + ' catturata'); };
+  $('#scorePlay').onclick = () => scorePlay(!score.play);
+  $('#scoreNext').onclick = () => { const n = scoreNextIndex(); if (n >= 0) scoreGo(n); };
+  $('#scoreLoop').onchange = e => { score.loop = e.target.checked; scoreSave(); };
+  const list = $('#scoreList');
+  list.addEventListener('click', e => {
+    const b = e.target.closest('button[data-act]'), row = e.target.closest('.cue'); if (!b || !row) return;
+    const i = +row.dataset.i, c = score.cues[i]; if (!c) return;
+    const a = b.dataset.act;
+    if (a === 'go') scoreGo(i);
+    else if (a === 'upd') { score.cues[i] = Object.assign(scoreCapture(c.name), { bars: c.bars, trans: c.trans }); toast('Scena ' + (i + 1) + ' aggiornata'); }
+    else if (a === 'del') { score.cues.splice(i, 1); if (score.idx === i) score.idx = -1; else if (score.idx > i) score.idx--; if (!score.cues.length) score.play = false; }
+    else if (a === 'up' || a === 'down') {
+      const j = a === 'up' ? i - 1 : i + 1; if (j < 0 || j >= score.cues.length) return;
+      [score.cues[i], score.cues[j]] = [score.cues[j], score.cues[i]];
+      if (score.idx === i) score.idx = j; else if (score.idx === j) score.idx = i;
+    }
+    scoreRender(); scoreSave();
+  });
+  const edit = e => {
+    const el = e.target, k = el.dataset.k, row = el.closest('.cue'); if (!k || !row) return;
+    const c = score.cues[+row.dataset.i]; if (!c) return;
+    const old = c.bars;
+    c[k] = k === 'bars' ? +el.value : el.value;
+    // durata cambiata sulla scena in corso: la fine si sposta, contando dall'inizio della scena
+    if (k === 'bars' && +row.dataset.i === score.idx) score.endBar += c.bars - old;
+    scoreSave(); if (k !== 'name') scoreProgress();
+  };
+  list.addEventListener('change', edit); list.addEventListener('input', e => { if (e.target.dataset.k === 'name') edit(e); });
+  scoreApply(LS.get('score', null));
+}
+
+/* ---------- Comandi: una sola porta d'ingresso per barra comandi, scaletta e controllo remoto ---------- */
+const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9%./+-]+/g, ' ').trim();
+// Trova il nome più vicino in un elenco (uguale, poi "inizia con", poi "contiene", poi parole in comune)
+function fuzzyPick(q, names) {
+  const nq = norm(q); if (!nq) return null;
+  let best = null, bestS = 0;
+  for (const name of names) {
+    const nn = norm(name); let s = 0;
+    if (nn === nq) s = 100;
+    else if (nn.startsWith(nq)) s = 80 - nn.length * .1;
+    else if (nn.includes(nq)) s = 60 - nn.length * .1;
+    else {
+      const qw = nq.split(' '), nw = nn.split(' ');
+      const hit = qw.filter(w => w.length > 1 && nw.some(x => x.startsWith(w) || w.startsWith(x))).length;
+      if (hit) s = 20 + 30 * hit / Math.max(qw.length, nw.length);
+    }
+    if (s > bestS) { bestS = s; best = name; }
+  }
+  return bestS >= 30 ? best : null;
+}
+const PAL_NAMES = { orig: 0, originale: 0, normale: 0, verde: 1, blu: 2, ciano: 2, mono: 3, grigio: 3, biancoenero: 3, '1bit': 4, '1-bit': 4, '2bit': 5, '2-bit': 5, '4bit': 6, '4-bit': 6, ambra: 7, pantone: 8 };
+const PAL_LABEL = ['originale', 'verde', 'blu', 'mono', '1-bit', '2-bit', '4-bit', 'ambra', 'Pantone'];
+const MODE_NAMES = { nessuna: 6, taglio: 6, dissolvenza: 0, somma: 1, schermo: 2, moltiplica: 3, differenza: 4, luma: 5, 'luma key': 5 };
+// Nome leggibile di un controllo: l'etichetta che si vede accanto (Scia, Tinta, Param 1 del deck A…)
+function ctlLabel(name, el) {
+  const lab = el.closest('label'), t = lab && lab.querySelector('.lbl');
+  const base = t ? t.textContent.trim() : name;
+  const m = name.match(/^d([01])\./); return m ? `${base} deck ${m[1] === '0' ? 'A' : 'B'}` : base;
+}
+// Imposta un controllo dell'interfaccia per nome (data-ctl), come farebbe la mano o il MIDI
+function ctlSet(name, value) {
+  const el = document.querySelector(`[data-ctl="${name}"]`);
+  if (!el) throw new Error('controllo sconosciuto: ' + name);
+  if (el.tagName === 'BUTTON') {
+    const toggles = { 'mix.strobe': 'strobe', 'mix.invert': 'invert', 'mix.mirror': 'mirror', 'mix.black': 'black' };
+    if (toggles[name] && value != null && value !== '') { mix[toggles[name]] = value === true || value === 1 || /^(on|1|si|acceso|true)$/i.test(String(value)); syncUi(); }
+    else el.click();
+    return name;
+  }
+  if (el.tagName === 'SELECT') {
+    const opts = [...el.options];
+    const o = opts.find(o => o.value === String(value)) || opts.find(o => norm(o.textContent) === norm(value)) || opts.find(o => norm(o.textContent).includes(norm(value)));
+    if (!o) throw new Error(`valore "${value}" non valido per ${name}`);
+    el.value = o.value; el.dispatchEvent(new Event('change')); return ctlLabel(name, el) + ': ' + o.textContent;
+  }
+  if (el.type === 'range') {
+    const min = parseFloat(el.min), max = parseFloat(el.max);
+    let s = String(value).trim(), v;
+    if (s.endsWith('%')) v = min + (max - min) * parseFloat(s) / 100;
+    else { v = parseFloat(s.replace(',', '.')); if (max <= 1 && min >= 0 && v > 1) v /= 100; }
+    if (!Number.isFinite(v)) throw new Error(`valore "${value}" non valido per ${name}`);
+    if (name === 'mix.xf') stopXf();
+    el.value = Math.min(max, Math.max(min, v)); el.dispatchEvent(new Event('input'));
+    const out = $('#' + el.id + 'Out');
+    return ctlLabel(name, el) + ': ' + (out ? out.textContent : (+el.value).toFixed(2).replace(/\.?0+$/, ''));
+  }
+  if (el.type === 'color') { if (!/^#[0-9a-f]{6}$/i.test(value)) throw new Error('colore non valido (usa #rrggbb)'); mix[el.id] = value; el.value = value; setPalette(8); return name + ' = ' + value; }
+  throw new Error('controllo non impostabile: ' + name);
+}
+function presetLoad(deck, name, fade) {
+  const p = fuzzyPick(name, PRESET_NAMES); if (!p) throw new Error(`preset "${name}" non trovato`);
+  const di = deck == null ? 1 - scoreVisibleDeck() : deck;
+  loadPreset(decks[di], p);
+  if (deck == null && fade !== false) startXf(di);
+  return `${p} sul deck ${di ? 'B' : 'A'}` + (deck == null && fade !== false ? ', sfumo' : '');
+}
+const DECK_KEYS = { velocita: 'speed', speed: 'speed', param1: 'p1', p1: 'p1', 'param 1': 'p1', param2: 'p2', p2: 'p2', 'param 2': 'p2', reattivita: 'react', react: 'react', rotazione: 'rot', spin: 'spin' };
+const MIX_KEYS = { scia: 'feedback', feedback: 'feedback', tinta: 'hue', hue: 'hue', zoom: 'zoom', caleido: 'kaleido', kaleido: 'kaleido', master: 'master', luminosita: 'master', crossfader: 'xf', xf: 'xf', transizione: 'xfTime', logo: 'logoAlpha' };
+const STROBE_RATES = { '4': 4, '1/16': 4, sedicesimi: 4, '2': 2, '1/8': 2, ottavi: 2, '1': 1, beat: 1, battito: 1, quarti: 1, battuta: .25 };
+const CMD_HELP = [
+  'tunnel · carica il preset sul deck nascosto e sfuma',
+  'a plasma · b frattale julia · deck a velocità 2 · b param1 30%',
+  'vai a b · taglia a a · crossfader 50%',
+  'palette ambra · verde · 1-bit · bianco e nero',
+  'strobo · strobo sul 4 · strobo off · buio · inverti · specchio',
+  'scia 40% · tinta 120 · zoom 30% · caleido 6 · master 80%',
+  'fusione somma · transizione 2',
+  'bpm 128 · tap · auto bpm · raddoppia bpm · dimezza bpm',
+  'fx eco 70% · fx bagliore · togli eco · fx svuota · fx off',
+  'scena 3 · scena avanti · scaletta play · scaletta stop · cattura scena',
+  'proietta · uscita · salva set'
+];
+// Esegue una frase (anche più comandi separati da virgola, "e", "poi"). Restituisce l'elenco di cosa ha fatto.
+function mbvxRun(text) {
+  const done = [], errs = [];
+  const src = String(text).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/bianco e nero/g, 'biancoenero').replace(/luma key/g, 'luma');
+  const parts = src.split(/\s*(?:[,;\n]|\bpoi\b|\be\b)\s*/).map(norm).filter(Boolean);
+  for (const part of parts) { try { done.push(mbvxClause(part)); } catch (e) { errs.push(e.message); } }
+  if (!parts.length) errs.push('nessun comando');
+  return { done, errs };
+}
+function onOff(w, cur) { if (/^(on|acceso|accendi|si)$/.test(w)) return true; if (/^(off|spento|spegni|no)$/.test(w)) return false; return !cur; }
+function mbvxClause(c) {
+  let m;
+  if (/^(aiuto|help|\?|comandi)$/.test(c)) return 'comandi: ' + CMD_HELP.join(' | ');
+  // deck A/B: preset o parametro
+  if ((m = c.match(/^(?:deck\s*)?([ab])\s+(.+)$/))) {
+    const di = m[1] === 'a' ? 0 : 1, rest = m[2];
+    const pm = rest.match(/^(velocita|speed|param ?1|p1|param ?2|p2|reattivita|react|rotazione|spin)\s+(-?[\d.,]+%?)$/);
+    if (pm) return ctlSet(`d${di}.${DECK_KEYS[pm[1].replace(' ', '')] || DECK_KEYS[pm[1]]}`, pm[2]);
+    if (/^(preset\s+)?/.test(rest)) return presetLoad(di, rest.replace(/^preset\s+/, ''));
+  }
+  if ((m = c.match(/^(?:vai|passa|sfuma|crossfade|xf)\s*(?:a|su|verso|al deck|deck)?\s*([ab])$/)) || (m = c.match(/^([ab])$/))) { startXf(m[1] === 'a' ? 0 : 1); return 'sfumo verso ' + m[1].toUpperCase(); }
+  if ((m = c.match(/^taglia\s*(?:a|su)?\s*([ab])$/))) { stopXf(); setXfValue(m[1] === 'a' ? 0 : 1); return 'taglio su ' + m[1].toUpperCase(); }
+  if ((m = c.match(/^(?:palette|colori?)\s+(.+)$/)) || PAL_NAMES[c] != null) {
+    const k = m ? m[1].replace(/\s+/g, '') : c, idx = PAL_NAMES[k];
+    if (idx == null) throw new Error(`palette "${m ? m[1] : c}" non trovata`);
+    setPalette(idx); return 'palette ' + PAL_LABEL[idx];
+  }
+  if ((m = c.match(/^strobo(?:\s+(.*))?$/))) {
+    const w = (m[1] || '').replace(/^(sul|sui|ogni|a|al)\s+/, '').replace(/\s*per beat$/, '');
+    if (STROBE_RATES[w] != null) { ctlSet('mix.strobeRate', STROBE_RATES[w]); mix.strobe = true; syncUi(); return 'strobo acceso, ' + $('#strobeRate').selectedOptions[0].textContent; }
+    mix.strobe = onOff(w, mix.strobe); syncUi(); return 'strobo ' + (mix.strobe ? 'acceso' : 'spento');
+  }
+  if ((m = c.match(/^(buio|black|inverti|specchio)(?:\s+(\w+))?$/))) {
+    const k = { buio: 'black', black: 'black', inverti: 'invert', specchio: 'mirror' }[m[1]];
+    mix[k] = onOff(m[2] || '', mix[k]); syncUi(); return m[1] + ' ' + (mix[k] ? 'acceso' : 'spento');
+  }
+  if (/^(luce|riaccendi)$/.test(c)) { mix.black = false; syncUi(); return 'buio spento'; }
+  if (c === 'tap') { clock.tap(); return 'tap'; }
+  if (/^(auto bpm|bpm auto|auto)$/.test(c)) { clock.auto = true; if (audio.running && clock.source !== 'LINK') clock.source = 'AUDIO'; syncUi(); return 'BPM automatico'; }
+  if (/^(raddoppia|x2)( bpm)?$/.test(c)) { $('#dbl').click(); return 'BPM ' + clock.bpm.toFixed(1); }
+  if (/^(dimezza|\/2)( bpm)?$/.test(c)) { $('#half').click(); return 'BPM ' + clock.bpm.toFixed(1); }
+  if ((m = c.match(/^bpm\s+([\d.,]+)$/))) {
+    if (clock.source === 'LINK') throw new Error('il tempo arriva da Link: cambialo in Ableton');
+    clock.setBpm(parseFloat(m[1].replace(',', '.'))); clock.auto = false; clock.source = 'TAP'; syncUi(); return 'BPM ' + clock.bpm.toFixed(1);
+  }
+  if (/^(primo|uno|downbeat)$/.test(c)) { clock.downbeat(); return 'primo battito'; }
+  if ((m = c.match(/^(?:fusione|mix|modo)\s+(.+)$/))) {
+    const k = fuzzyPick(m[1], Object.keys(MODE_NAMES)); if (k == null) throw new Error(`fusione "${m[1]}" non trovata`);
+    return ctlSet('mix.mode', MODE_NAMES[k]);
+  }
+  if ((m = c.match(/^(scia|feedback|tinta|hue|zoom|caleido|kaleido|master|luminosita|crossfader|xf|transizione|logo)\s+(-?[\d.,]+%?|off)$/))) {
+    return ctlSet('mix.' + MIX_KEYS[m[1]], m[2] === 'off' ? 0 : m[2]);
+  }
+  // rete effetti
+  if ((m = c.match(/^(?:fx|effetto|effetti|rete)\s+(svuota|pulisci|vuota|off|on|esclud\w*|includ\w*)$/))) {
+    if (/svuota|pulisci|vuota/.test(m[1])) { fx.nodes.forEach(fxFreeNode); fx.nodes = []; fxRender(); fxSave(); return 'rete svuotata'; }
+    fx.bypass = /off|esclud/.test(m[1]); fxRender(); fxSave(); return 'rete ' + (fx.bypass ? 'esclusa' : 'attiva');
+  }
+  if ((m = c.match(/^(?:fx|effetto|aggiungi|nodo)\s+(.+?)(?:\s+([\d.,]+%?))?$/))) {
+    const t = fuzzyPick(m[1], Object.keys(FX_TYPES).concat(Object.values(FX_TYPES).map(T => T.name)));
+    const type = FX_TYPES[t] ? t : Object.keys(FX_TYPES).find(k => FX_TYPES[k].name === t);
+    if (!type) throw new Error(`effetto "${m[1]}" non trovato`);
+    let amt = 1; if (m[2]) { amt = parseFloat(m[2].replace(',', '.')); if (m[2].endsWith('%') || amt > 1) amt /= 100; }
+    const ex = fx.nodes.find(n => n.type === type);
+    if (ex) { ex.on = true; ex.amt = Math.min(1, Math.max(0, amt)); fx.bypass = false; fxRender(); fxSave(); return `${FX_TYPES[type].name} a ${Math.round(ex.amt * 100)}%`; }
+    fx.bypass = false; const n = fxAdd(type, { amt }); if (!n) throw new Error('rete piena');
+    return `nodo ${FX_TYPES[type].name} aggiunto`;
+  }
+  if ((m = c.match(/^(?:togli|rimuovi|spegni)\s+(.+)$/))) {
+    const i = fx.nodes.findIndex(n => norm(FX_TYPES[n.type].name).startsWith(norm(m[1])) || n.type.startsWith(norm(m[1])));
+    if (i < 0) throw new Error(`nessun nodo "${m[1]}" nella rete`);
+    const nm = FX_TYPES[fx.nodes[i].type].name; fxRemove(i); return 'tolto ' + nm;
+  }
+  // scaletta
+  if (/^(cattura|salva) scena$/.test(c)) { $('#scoreCap').click(); return 'scena catturata'; }
+  if ((m = c.match(/^(?:scena|cue)\s+(\d+)$/))) { if (!scoreGo(+m[1] - 1)) throw new Error('la scaletta è vuota'); return 'scena ' + m[1]; }
+  if (/^(?:scena|cue|scaletta)\s+(?:avanti|prossima|successiva|next)$/.test(c)) { const n = scoreNextIndex(); if (n < 0 || !scoreGo(n)) throw new Error('nessuna scena successiva'); return 'scena ' + (n + 1); }
+  if ((m = c.match(/^scaletta\s+(play|via|parti|avvia|stop|ferma)$/))) { scorePlay(/play|via|parti|avvia/.test(m[1])); if (!score.cues.length) throw new Error('la scaletta è vuota'); return 'scaletta ' + (score.play ? 'in riproduzione' : 'ferma'); }
+  if (/^(proietta|schermo intero|fullscreen)$/.test(c)) { toggleFullscreen(); return 'schermo intero'; }
+  if (c === 'uscita') { openOutput(); return 'finestra d\'uscita'; }
+  if (/^salva( set)?$/.test(c)) { saveSet(); return 'set salvato'; }
+  // ultimo tentativo: un nome di preset da solo
+  const p = fuzzyPick(c.replace(/^(preset|carica)\s+/, ''), PRESET_NAMES);
+  if (p) return presetLoad(null, p);
+  throw new Error(`non ho capito "${c}"`);
+}
+
+/* ---------- Barra comandi (Ctrl/⌘ + K, oppure il tasto /) ---------- */
+const cmd = { hist: LS.get('cmdHist', []), hi: -1, sel: 0, items: [] };
+function cmdSuggest(q) {
+  const nq = norm(q), out = [];
+  const last = nq.split(/\s*(?:,|\be\b|\bpoi\b)\s*/).pop();
+  if (!last) return cmd.hist.slice(0, 6).map(t => ({ t, k: 'recente' })).concat(CMD_HELP.slice(0, 4).map(t => ({ t: t.split(' · ')[0], k: 'esempio' })));
+  const base = nq.slice(0, nq.length - last.length);
+  PRESET_NAMES.filter(n => norm(n).includes(last.replace(/^(deck )?[ab] /, '').replace(/^(preset|carica) /, ''))).slice(0, 6)
+    .forEach(n => { const pre = (last.match(/^(?:deck )?[ab] /) || [''])[0]; out.push({ t: base + pre + n.toLowerCase(), k: 'preset' }); });
+  Object.entries(FX_TYPES).filter(([k, T]) => norm(T.name).includes(last.replace(/^(fx|effetto|aggiungi) /, ''))).slice(0, 4)
+    .forEach(([k, T]) => out.push({ t: base + 'fx ' + T.name.toLowerCase(), k: 'effetto' }));
+  CMD_HELP.flatMap(h => h.split(' · ')).filter(h => norm(h).startsWith(last) || norm(h).includes(' ' + last)).slice(0, 6)
+    .forEach(h => out.push({ t: base + h, k: 'comando' }));
+  cmd.hist.filter(h => norm(h).includes(nq)).slice(0, 3).forEach(t => out.push({ t, k: 'recente' }));
+  const seen = new Set(); return out.filter(o => !seen.has(o.t) && seen.add(o.t)).slice(0, 9);
+}
+function cmdShow() {
+  const q = $('#cmdIn').value; cmd.items = cmdSuggest(q); cmd.sel = Math.min(cmd.sel, Math.max(0, cmd.items.length - 1));
+  $('#cmdList').innerHTML = cmd.items.map((o, i) => `<li class="${i === cmd.sel ? 'sel' : ''}" data-i="${i}"><span>${o.t.replace(/</g, '&lt;')}</span><i>${o.k}</i></li>`).join('');
+}
+function cmdOpen() {
+  document.body.classList.add('cmd-open'); const inp = $('#cmdIn'); inp.value = ''; cmd.sel = 0; cmd.hi = -1; cmdShow(); remoteStatus();
+  setTimeout(() => inp.focus(), 0);
+}
+function cmdClose() { document.body.classList.remove('cmd-open'); $('#cmdIn').blur(); }
+function cmdExec(text) {
+  text = text.trim(); if (!text) return;
+  const r = mbvxRun(text);
+  cmd.hist = [text].concat(cmd.hist.filter(h => h !== text)).slice(0, 30); LS.set('cmdHist', cmd.hist);
+  const msg = r.done.join(' · ') + (r.errs.length ? (r.done.length ? ' · ' : '') + '⚠ ' + r.errs.join(' · ') : '');
+  $('#cmdOut').textContent = msg; $('#cmdOut').classList.toggle('err', !!r.errs.length);
+  if (!r.errs.length && !/^comandi:/.test(r.done[0] || '')) { cmdClose(); toast(msg); }
+  else { $('#cmdIn').select(); cmdShow(); }
+}
+function cmdBindUi() {
+  $('#cmdBtn').onclick = cmdOpen;
+  $('#cmdIn').addEventListener('input', () => { cmd.sel = 0; cmdShow(); });
+  $('#cmdIn').addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.preventDefault(); cmdClose(); return; }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (!e.target.value && e.key === 'ArrowUp' && cmd.hist.length) { e.target.value = cmd.hist[0]; cmdShow(); return; }
+      cmd.sel = (cmd.sel + (e.key === 'ArrowDown' ? 1 : -1) + cmd.items.length) % Math.max(1, cmd.items.length); cmdShow(); return;
+    }
+    if (e.key === 'Tab' && cmd.items[cmd.sel]) { e.preventDefault(); e.target.value = cmd.items[cmd.sel].t; cmdShow(); return; }
+    if (e.key === 'Enter') { e.preventDefault(); cmdExec(e.target.value); }
+  });
+  $('#cmdList').addEventListener('pointerdown', e => {
+    const li = e.target.closest('li'); if (!li) return; e.preventDefault();
+    const o = cmd.items[+li.dataset.i]; if (o) { $('#cmdIn').value = o.t; cmdShow(); $('#cmdIn').focus(); }
+  });
+  $('#cmdShade').addEventListener('pointerdown', cmdClose);
+  $('#remoteBtn').onclick = () => { remote.want = !remote.want; LS.set('remote', remote.want); remote.want ? remoteConnect() : remoteClose(); remoteStatus(); };
+  document.addEventListener('keydown', e => {
+    if ((e.metaKey || e.ctrlKey) && !e.altKey && e.code === 'KeyK') { e.preventDefault(); document.body.classList.contains('cmd-open') ? cmdClose() : cmdOpen(); return; }
+    const t = e.target;
+    if (e.key === '/' && !e.metaKey && !e.ctrlKey && !(t.closest && (t.closest('textarea,select') || (t.tagName === 'INPUT' && t.type !== 'range')))) { e.preventDefault(); cmdOpen(); }
+  }, true);
+}
+
+/* ---------- Controllo remoto: bridge.js fa da server MCP e gira qui le richieste di Claude ----------
+   La pagina apre un WebSocket verso il bridge (/ctl). Il bridge non sa nulla di MBVX: inoltra la
+   chiamata dello strumento e restituisce la risposta. Funziona solo con il bridge avviato su questo
+   computer; senza bridge non parte nessuna connessione. */
+const remote = { ws: null, ok: false, want: LS.get('remote', false), retry: 0, timer: 0, calls: 0 };
+function remoteUrl() { return location.protocol.startsWith('http') && location.port === '17001' ? `ws://${location.host}/ctl` : 'ws://127.0.0.1:17001/ctl'; }
+function remoteClose() { clearTimeout(remote.timer); if (remote.ws) { remote.ws.onclose = null; remote.ws.close(); } remote.ws = null; remote.ok = false; remoteStatus(); }
+function remoteConnect() {
+  if (remote.ws) return;
+  let ws; try { ws = new WebSocket(remoteUrl()); } catch (e) { return; }
+  remote.ws = ws;
+  ws.onopen = () => { remote.ok = true; remote.retry = 0; ws.send(JSON.stringify({ type: 'hello', app: 'MBVX', presets: PRESET_NAMES.length })); remoteStatus(); toast('Controllo remoto collegato: Claude può guidare MBVX'); };
+  ws.onmessage = ev => {
+    let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+    if (m.type !== 'call') return;
+    let res; try { res = { ok: true, ...mbvxCall(m.tool, m.args || {}) }; } catch (e) { res = { ok: false, text: e.message }; }
+    remote.calls++; remoteStatus();
+    try { ws.send(JSON.stringify({ type: 'result', id: m.id, ...res })); } catch (e) {}
+  };
+  ws.onclose = () => {
+    const was = remote.ok; remote.ws = null; remote.ok = false; remoteStatus();
+    if (was) toast('Controllo remoto scollegato');
+    if (remote.want) remote.timer = setTimeout(remoteConnect, Math.min(10000, 1000 * ++remote.retry));
+  };
+  ws.onerror = () => {};
+}
+function remoteStatus() {
+  const b = $('#remoteBtn'), s = $('#remoteState'); if (!b) return;
+  b.classList.toggle('on', remote.ok); b.textContent = remote.want ? 'Scollega Claude' : 'Collega Claude';
+  s.textContent = remote.ok ? `Claude collegato tramite bridge.js · comandi ricevuti: ${remote.calls}` : remote.want ? 'In attesa del bridge (node bridge.js)…' : 'Controllo da Claude spento';
+  s.classList.toggle('ok', remote.ok);
+}
+// Stato leggibile, per Claude e per chi vuole sapere cosa sta succedendo
+function mbvxState() {
+  return {
+    bpm: +clock.bpm.toFixed(1), tempo: clock.source, audio: audio.running,
+    crossfader: +mix.xf.toFixed(2), deckVisibile: mix.xf < .5 ? 'A' : 'B',
+    deck: decks.map(d => ({ deck: d.i ? 'B' : 'A', preset: d.preset, shaderModificato: d.code !== PRESETS[d.preset], param1: d.p1, param2: d.p2, velocita: d.speed, reattivita: d.react })),
+    mix: { fusione: $('#mode').selectedOptions[0].textContent, palette: PAL_LABEL[mix.palette], scia: mix.feedback, tinta: mix.hue, zoom: mix.zoom, caleido: mix.kaleido, master: mix.master, strobo: mix.strobe, buio: mix.black, inverti: mix.invert, specchio: mix.mirror },
+    rete: { esclusa: fx.bypass, nodi: fx.nodes.map(n => ({ tipo: n.type, nome: FX_TYPES[n.type].name, acceso: n.on, quantita: n.amt, param: n.p, modula: n.mod })) },
+    scaletta: { play: score.play, scena: score.idx + 1, loop: score.loop, scene: score.cues.map((c, i) => ({ n: i + 1, nome: c.name, preset: c.preset, battute: c.bars, passaggio: c.trans })) },
+    fps: +($('#fps').textContent.match(/\d+/) || [0])[0]
+  };
+}
+// Unico punto d'ingresso per il controllo remoto (strumenti MCP del bridge)
+function mbvxCall(tool, a) {
+  switch (tool) {
+    case 'stato': return { text: 'Stato di MBVX', data: mbvxState() };
+    case 'elenchi': return { text: 'Preset, effetti e comandi', data: { preset: PRESET_NAMES, effetti: Object.fromEntries(Object.entries(FX_TYPES).map(([k, T]) => [k, T.name + ': ' + T.hint + ' (parametro: ' + T.p + ')'])), modulazioni: FX_MODS, palette: PAL_LABEL, controlli: $$('[data-ctl]').map(e => e.dataset.ctl).filter((v, i, s) => s.indexOf(v) === i), comandi: CMD_HELP } };
+    case 'comando': { const r = mbvxRun(String(a.testo || '')); if (!r.done.length && r.errs.length) throw new Error(r.errs.join(' · ')); return { text: r.done.join(' · ') + (r.errs.length ? ' · non eseguito: ' + r.errs.join(' · ') : '') }; }
+    case 'preset': {
+      const deck = a.deck === 'A' || a.deck === 'a' ? 0 : a.deck === 'B' || a.deck === 'b' ? 1 : null;
+      return { text: presetLoad(deck, String(a.nome || ''), a.sfuma !== false) };
+    }
+    case 'controllo': return { text: ctlSet(String(a.nome || ''), a.valore) };
+    case 'shader': {
+      const di = a.deck === 'B' || a.deck === 'b' ? 1 : 0, d = decks[di];
+      const code = String(a.codice || ''); if (!code.trim()) throw new Error('codice vuoto');
+      if (code.length > 60000) throw new Error('shader troppo lungo');
+      const old = { code: d.code, preset: d.preset };
+      d.code = code; $(`#d${di}-code`).value = code;
+      const ok = compileDeck(d, false, true);
+      if (!ok) { const err = $(`#d${di}-status`).textContent; d.code = old.code; $(`#d${di}-code`).value = old.code; compileDeck(d, true, true); throw new Error('lo shader non compila, il deck resta com\'era:\n' + err); }
+      let nm = '';
+      if (a.nome) {
+        nm = String(a.nome).trim().replace(/[\\/:*?"<>|]/g, '').slice(0, 40) || 'Shader di Claude';
+        if (PRESETS[nm] && !isUserPreset(nm)) nm += ' (mio)';
+        const ex = userPresets.find(p => p.name === nm);
+        if (ex) ex.code = code; else userPresets.push({ name: nm, code });
+        userPresetRegister(nm, code); LS.set(USER_PRESETS_KEY, userPresets); refreshPresetSelects(); labRenderList();
+        d.preset = nm; $(`#d${di}-preset`).value = nm;
+      }
+      if (a.sfuma) startXf(di);
+      return { text: `shader compilato sul deck ${di ? 'B' : 'A'}` + (nm ? `, salvato come "${nm}" nei miei preset` : '') };
+    }
+    case 'rete': {
+      if (!Array.isArray(a.nodi)) throw new Error('serve "nodi": un elenco di {tipo, quantita, param, modula}');
+      const bad = a.nodi.filter(n => !FX_TYPES[n && n.tipo]).map(n => n && n.tipo);
+      if (bad.length) throw new Error('tipi sconosciuti: ' + bad.join(', ') + '. Tipi validi: ' + Object.keys(FX_TYPES).join(', '));
+      fxApply(a.nodi.map(n => ({ type: n.tipo, amt: n.quantita, p: n.param, mod: n.modula, on: n.acceso })));
+      fx.bypass = false; fxRender(); fxSave();
+      return { text: fx.nodes.length ? 'rete: ' + fx.nodes.map(n => FX_TYPES[n.type].name).join(' → ') : 'rete svuotata' };
+    }
+    case 'scaletta': {
+      const az = String(a.azione || '');
+      if (az === 'imposta') {
+        if (!Array.isArray(a.scene)) throw new Error('serve "scene": un elenco di scene');
+        const cues = a.scene.map(s => {
+          const p = fuzzyPick(s.preset || '', PRESET_NAMES); if (!p) throw new Error(`preset "${s.preset}" non trovato`);
+          const pal = s.palette == null ? 0 : (PAL_NAMES[norm(s.palette).replace(/\s+/g, '')] ?? +s.palette);
+          return scoreClean({ name: s.nome || p, preset: p, p1: s.param1, p2: s.param2, speed: s.velocita, react: s.reattivita, palette: pal, hue: s.tinta, kaleido: s.caleido, feedback: s.scia, zoom: s.zoom, mirror: s.specchio, fx: Array.isArray(s.rete) ? s.rete.map(n => ({ type: n.tipo, amt: n.quantita, p: n.param, mod: n.modula })) : null, bars: s.battute, trans: s.passaggio });
+        });
+        scoreApply({ cues, loop: a.loop !== false });
+        if (a.avvia) scorePlay(true);
+        return { text: `scaletta di ${cues.length} scene` + (a.avvia ? ', in riproduzione' : '') };
+      }
+      if (az === 'play') { scorePlay(true); if (!score.cues.length) throw new Error('la scaletta è vuota'); return { text: 'scaletta in riproduzione' }; }
+      if (az === 'stop') { scorePlay(false); return { text: 'scaletta ferma' }; }
+      if (az === 'avanti') { const n = scoreNextIndex(); if (n < 0 || !scoreGo(n)) throw new Error('nessuna scena successiva'); return { text: 'scena ' + (n + 1) }; }
+      if (az === 'vai') { if (!scoreGo((+a.indice || 1) - 1)) throw new Error('la scaletta è vuota'); return { text: 'scena ' + (score.idx + 1) }; }
+      if (az === 'cattura') { score.cues.push(scoreCapture(a.nome)); scoreRender(); scoreSave(); return { text: 'scena ' + score.cues.length + ' catturata' }; }
+      throw new Error('azione non valida: usa imposta, play, stop, avanti, vai, cattura');
+    }
+  }
+  throw new Error('strumento sconosciuto: ' + tool);
+}
+function canopyInit() {
+  fxBindUi(); scoreBindUi(); cmdBindUi();
+  if (remote.want || (location.protocol.startsWith('http') && location.port === '17001')) { remote.want = true; remoteConnect(); }
+  remoteStatus();
 }
 
 let ctxLost = false;
@@ -4812,6 +5581,7 @@ $$('input[type=range]:not([data-noreset])').forEach(el => {
 bindPalette();
 lightsInit();
 labInit();
+canopyInit();
 setResolution(960, 540); $('#resSel').value = '960x540'; setQualityScale(0.5);
 decks.forEach(d => loadPreset(d, d.preset));
 const saved = LS.get('state', null);

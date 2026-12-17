@@ -4,6 +4,9 @@
 
 class ShaderEditorWindow;
 class LightsWindow;
+class FxWindow;
+class ScoreWindow;
+class CommandWindow;
 
 #include "MBStudioLookAndFeel.h"
 
@@ -24,6 +27,9 @@ public:
 
     void takeStage();       // il palco torna nell'editor (proiettore chiuso)
     void showLights();      // apre la finestra Luci
+    void showFx();          // finestra Rete effetti
+    void showScore();       // finestra Scaletta
+    void showCommands();    // barra comandi (Ctrl/Cmd+K)
     void releaseStage();    // il palco va al proiettore
 
 private:
@@ -61,6 +67,8 @@ private:
 
     // barra superiore
     juce::Label title, bpmLabel, srcLabel, fpsLabel, bpmInfo;
+    juce::TextButton fxBtn { "Rete..." }, scoreBtn { "Scaletta..." }, cmdBtn { "Comandi" };
+    std::unique_ptr<FxWindow> fxWin; std::unique_ptr<ScoreWindow> scoreWin; std::unique_ptr<CommandWindow> cmdWin;
     juce::TextButton tapBtn { "Tap" }, downBtn { "1" }, projBtn { "Proiettore" }, lightsBtn { "Luci..." }, learnBtn { "MIDI Learn" }, midiBtn { "MIDI..." }, helpBtn { "?" };
     juce::ComboBox clockBox, displayBox, resBox;
     std::unique_ptr<Apvts::ComboBoxAttachment> clockAtt;

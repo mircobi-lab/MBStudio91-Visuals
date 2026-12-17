@@ -6,6 +6,8 @@
 #include "Renderer.h"
 #include "ShaderLibrary.h"
 #include "LightsEngine.h"
+#include "FxChain.h"
+#include "Scaletta.h"
 
 class StageComponent;
 class ProjectorWindow;
@@ -43,8 +45,10 @@ public:
     AudioFeed feed;
     VisualEngine engine;
     LightsEngine lights;
+    mbv::FxChain fx;
     Renderer renderer;
     ShaderLibrary library;
+    mbv::Scaletta scaletta { *this };          // scene a battute (dopo library: ne usa i nomi)
 
     // Palco (il componente a cui è agganciato OpenGL) e finestra proiettore: vivono nel processore,
     // così il proiettore resta acceso anche con l'editor chiuso.

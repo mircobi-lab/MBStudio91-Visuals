@@ -2,6 +2,7 @@
 #include "StageComponent.h"
 #include "ShaderEditorWindow.h"
 #include "LightsWindow.h"
+#include "LiveWindows.h"
 
 #include "MBStudioAccess.h"
 #include "MBStudioLookAndFeel.h"
@@ -47,7 +48,7 @@ MBVisualsEditor::MBVisualsEditor (MBVisualsProcessor& p) : AudioProcessorEditor 
 {
     setLookAndFeel (&lnf);
     setResizable (true, true);
-    setResizeLimits (1100, 680, 3840, 2400);
+    setResizeLimits (1260, 680, 3840, 2400);
     setSize (1280, 820);
     setWantsKeyboardFocus (true);
 
@@ -85,6 +86,10 @@ MBVisualsEditor::MBVisualsEditor (MBVisualsProcessor& p) : AudioProcessorEditor 
     lightsBtn.setTooltip ("Uscita luci: LED wall, barre, fari e strobo via Art-Net / sACN, OSC per QLC+");
     lightsBtn.onClick = [this] { showLights(); };
     addAndMakeVisible (lightsBtn);
+    fxBtn.setTooltip ("Rete effetti: nodi in catena dopo il mix (eco, bagliore, glitch, pixel...)"); fxBtn.onClick = [this] { showFx(); };
+    scoreBtn.setTooltip ("Scaletta: scene che cambiano da sole a tempo di battuta"); scoreBtn.onClick = [this] { showScore(); };
+    cmdBtn.setTooltip (juce::String::fromUTF8 ("Barra comandi: scrivi cosa fare (Ctrl/Cmd+K oppure /)")); cmdBtn.onClick = [this] { showCommands(); };
+    addAndMakeVisible (fxBtn); addAndMakeVisible (scoreBtn); addAndMakeVisible (cmdBtn);
     resBox.addItemList ({ "Deck 960x540", "Deck 1280x720", "Deck 1920x1080" }, 1);
     resBox.setSelectedId (proc.outW >= 1900 ? 3 : proc.outW >= 1200 ? 2 : 1, juce::dontSendNotification);
     resBox.setTooltip (juce::String::fromUTF8 ("Risoluzione interna dei deck (la Qualità automatica la riduce quando serve). L'uscita è sempre alla risoluzione dello schermo"));
@@ -102,7 +107,7 @@ MBVisualsEditor::MBVisualsEditor (MBVisualsProcessor& p) : AudioProcessorEditor 
         m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (midiBtn), [this] (int r) { if (r == 1) proc.clearMidiMap(); });
     };
     addAndMakeVisible (midiBtn);
-    helpBtn.setTooltip (juce::String::fromUTF8 ("Tasti: Spazio tap - . primo battito - Z/X/C crossfader A/metà/B - A/B transizione - F proiettore - S strobo (tieni premuto) - N buio - I inverti - P palette (Shift+P indietro) - 1-9 preset deck A, Shift+1-9 deck B - doppio clic su un cursore: valore predefinito"));
+    helpBtn.setTooltip (juce::String::fromUTF8 ("Tasti: Spazio tap - . primo battito - Z/X/C crossfader A/metà/B - A/B transizione - F proiettore - S strobo (tieni premuto) - N buio - I inverti - P palette (Shift+P indietro) - 1-9 preset deck A, Shift+1-9 deck B - Ctrl/Cmd+K o / barra comandi - doppio clic su un cursore: valore predefinito"));
     addAndMakeVisible (helpBtn);
 
     // palco
@@ -164,8 +169,10 @@ MBVisualsEditor::~MBVisualsEditor()
 {
     if (shaderWin) shaderWin->setLookAndFeel (nullptr);
     if (lightsWin) lightsWin->setLookAndFeel (nullptr);
+    for (juce::Component* w : std::initializer_list<juce::Component*> { fxWin.get(), scoreWin.get(), cmdWin.get() }) if (w) w->setLookAndFeel (nullptr);
     shaderWin.reset();
     lightsWin.reset();
+    fxWin.reset(); scoreWin.reset(); cmdWin.reset();
     if (stageHere) { proc.renderer.detach(); stageHolder.removeChildComponent (&proc.stage()); }
     setLookAndFeel (nullptr);
 }
@@ -260,6 +267,24 @@ void MBVisualsEditor::showLights()
     else lightsWin->refreshFromEngine();
     lightsWin->setVisible (true);
     lightsWin->toFront (true);
+}
+
+void MBVisualsEditor::showFx()
+{
+    if (fxWin == nullptr) { fxWin = std::make_unique<FxWindow> (proc); fxWin->setLookAndFeel (&lnf); }
+    fxWin->setVisible (true); fxWin->toFront (true);
+}
+
+void MBVisualsEditor::showScore()
+{
+    if (scoreWin == nullptr) { scoreWin = std::make_unique<ScoreWindow> (proc); scoreWin->setLookAndFeel (&lnf); }
+    scoreWin->setVisible (true); scoreWin->toFront (true);
+}
+
+void MBVisualsEditor::showCommands()
+{
+    if (cmdWin == nullptr) { cmdWin = std::make_unique<CommandWindow> (proc); cmdWin->setLookAndFeel (&lnf); }
+    cmdWin->open();
 }
 
 void MBVisualsEditor::takeStage()
@@ -421,12 +446,15 @@ void MBVisualsEditor::resized()
     bpmInfo.setBounds (top);
     auto row2 = head.removeFromTop (30);
     helpBtn.setBounds (row2.removeFromRight (28).reduced (0, 1)); row2.removeFromRight (6);
-    fpsLabel.setBounds (row2.removeFromRight (112));
+    fpsLabel.setBounds (row2.removeFromRight (84));
     midiBtn.setBounds (row2.removeFromRight (60).reduced (0, 1)); row2.removeFromRight (4);
     learnBtn.setBounds (row2.removeFromRight (100).reduced (0, 1)); row2.removeFromRight (12);
     resBox.setBounds (row2.removeFromRight (124).reduced (0, 3)); row2.removeFromRight (4);
     projBtn.setBounds (row2.removeFromRight (116).reduced (0, 1)); row2.removeFromRight (4);
-    lightsBtn.setBounds (row2.removeFromRight (70).reduced (0, 1)); row2.removeFromRight (8);
+    lightsBtn.setBounds (row2.removeFromRight (70).reduced (0, 1)); row2.removeFromRight (4);
+    cmdBtn.setBounds (row2.removeFromRight (80).reduced (0, 1)); row2.removeFromRight (4);
+    scoreBtn.setBounds (row2.removeFromRight (84).reduced (0, 1)); row2.removeFromRight (4);
+    fxBtn.setBounds (row2.removeFromRight (64).reduced (0, 1)); row2.removeFromRight (8);
     displayBox.setBounds (row2.removeFromRight (juce::jmin (200, row2.getWidth())).reduced (0, 3));
     r.removeFromTop (6);
     auto panels = r.removeFromBottom (300);
@@ -505,6 +533,8 @@ bool MBVisualsEditor::keyPressed (const juce::KeyPress& k)
     auto setP = [this] (const juce::String& id, float v) { if (auto* p = proc.apvts.getParameter (id)) p->setValueNotifyingHost (p->convertTo0to1 (v)); };
     const auto c = k.getTextCharacter();
     const int code = k.getKeyCode();
+    if ((code == 'K' || code == 'k') && k.getModifiers().isCommandDown()) { showCommands(); return true; }
+    if (c == '/') { showCommands(); return true; }
     if (code == juce::KeyPress::spaceKey) { proc.engine.tap(); return true; }
     if (c == '.') { proc.engine.downbeat(); return true; }
     if (c == 'z' || c == 'Z') { proc.engine.stopXf(); setP (ids::xf, 0.f); return true; }

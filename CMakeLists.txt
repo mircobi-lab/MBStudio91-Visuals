@@ -75,7 +75,11 @@ target_sources(MBStudio91Visuals PRIVATE
     Source/ProjectorWindow.cpp
     Source/ShaderEditorWindow.cpp
     Source/LightsEngine.cpp
-    Source/LightsWindow.cpp)
+    Source/LightsWindow.cpp
+    Source/FxChain.cpp
+    Source/Scaletta.cpp
+    Source/Comandi.cpp
+    Source/LiveWindows.cpp)
 
 if(TARGET MBStudio91Visuals_Standalone)
     target_sources(MBStudio91Visuals_Standalone PRIVATE Source/StandaloneApp.cpp)
