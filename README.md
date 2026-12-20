@@ -260,7 +260,7 @@ per i tag `v*`, pubblica una Release con gli zip.
 Test eseguiti su Linux (Xvfb + Mesa llvmpipe, OpenGL 3.2 core): compilazione VST3 + Standalone, uscita luci verificata
 con un ricevitore Art-Net/OSC (14 universi, colori e strobo corretti),
 tutti i 34 shader validati con glslangValidator (GLSL 1.50 e ES 3.00), **pluginval 1.0.4 livello 10
-superato** (anche con l'editor aperto; prova fatta prima dell'ingresso video, da ripetere), rilevamento BPM su segnale di prova a 128 BPM: 128.00 BPM,
+superato** (anche con l'editor aperto; ripetuto il 20 dicembre 2026 con l'ingresso video deckard-ffmpeg), rilevamento BPM su segnale di prova a 128 BPM: 128.00 BPM,
 scarto 1,5 ms.
 
 ### Note tecniche
