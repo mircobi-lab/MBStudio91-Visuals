@@ -45,8 +45,13 @@ unzip MBStudio91-Visuals-macOS-AU.zip -d ~/Library/Audio/Plug-Ins/Components/
 unzip MBStudio91-Visuals-macOS-Standalone.zip -d ~/Applications/
 ```
 
-I binari sono **universali** (Intel + Apple Silicon) e firmati solo *ad hoc* (nessun account sviluppatore
-Apple), quindi macOS li mette in quarantena. Per sbloccarli, una volta sola:
+I binari sono **universali** (Intel + Apple Silicon), firmati con Developer ID e notarizzati da Apple:
+si aprono senza avvisi e senza togliere la quarantena. Il modo più semplice è l'installer
+`MBStudio91-Visuals-mac.pkg` della Release, che mette il VST3 e l'AU in `/Library/Audio/Plug-Ins/` e l'app
+in `/Applications`. Gli zip qui sopra restano per chi preferisce le cartelle dell'utente.
+
+Solo con una build di un ramo di prova o compilata da un fork senza i certificati (niente `.pkg` nella
+Release) i file sono firmati *ad hoc* e vanno sbloccati una volta:
 
 ```bash
 xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/"MBStudio91 Visuals.vst3"
@@ -246,13 +251,16 @@ cmake -B build -DCMAKE_BUILD_TYPE=Release -DMBV_FFMPEG_DIR=$PWD/ffmpeg-local
 Senza `MBV_FFMPEG_DIR` il plugin si compila uguale, con il tasto *Video...* che avvisa che il video non c'è.
 
 Artefatti in `build/MBStudio91Visuals_artefacts/Release/{VST3,AU,Standalone}`.
-Il workflow `.github/workflows/build.yml` compila macOS (universale, firmato ad hoc), Windows e Linux e,
+Il workflow `.github/workflows/build.yml` compila macOS (universale), Windows e Linux. Su `main` e sui tag la
+build Mac viene firmata con Developer ID, notarizzata e impacchettata in un `.pkg` da `.github/firma-mac.sh`
+con i secret `MACOS_CERT_P12`, `MACOS_CERT_PASSWORD`, `APPLE_ID`, `APPLE_TEAM_ID`, `APPLE_APP_PASSWORD`;
+sugli altri rami e senza secret resta firmata ad hoc. Il workflow,
 per i tag `v*`, pubblica una Release con gli zip.
 
 Test eseguiti su Linux (Xvfb + Mesa llvmpipe, OpenGL 3.2 core): compilazione VST3 + Standalone, uscita luci verificata
 con un ricevitore Art-Net/OSC (14 universi, colori e strobo corretti),
 tutti i 34 shader validati con glslangValidator (GLSL 1.50 e ES 3.00), **pluginval 1.0.4 livello 10
-superato** (anche con l'editor aperto), rilevamento BPM su segnale di prova a 128 BPM: 128.00 BPM,
+superato** (anche con l'editor aperto; prova fatta prima dell'ingresso video, da ripetere), rilevamento BPM su segnale di prova a 128 BPM: 128.00 BPM,
 scarto 1,5 ms.
 
 ### Note tecniche
