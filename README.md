@@ -150,7 +150,7 @@ Misure del 17 dicembre 2026 su Linux x86_64 a 2 core con clip 4K di prova (100 f
 | ProRes 4444 12 bit, decodifica e RGBA | 5,46 s | 2,81 s |
 
 Nel plugin la stessa clip 4444 passava da 16 a 25 fotogrammi al secondo (la sua velocità piena) dopo aver
-diviso la conversione su più thread. I numeri sul Mac sono da misurare. L'AV1 non è incluso.
+diviso la conversione su più thread. Sul MacBook Pro 2019 (Intel i9) con una clip H.264 il renderer resta a 60 fps, il massimo dello schermo (prova del 20 dicembre 2026; risoluzione della clip non annotata). L'AV1 non è incluso.
 
 ## Caleidoscopi 1 / 2 / 4 / 8
 
